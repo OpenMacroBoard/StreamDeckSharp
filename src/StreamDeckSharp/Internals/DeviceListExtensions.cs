@@ -16,35 +16,14 @@ internal static class DeviceListExtensions
     {
         ArgumentNullException.ThrowIfNull(deviceList);
 
-        (bool Success, UsbHardwareIdAndDriver Hardware) MatchingHardware(HidDevice d)
-        {
-            var hwDetails = d.GetHardwareInformation();
-
-            if (hwDetails is null)
-            {
-                return (false, default!);
-            }
-
-            if (hardware is null || hardware.Length < 1)
-            {
-                return (true, hwDetails);
-            }
-
-            var deviceUsbKey = new UsbVendorProductPair(d.VendorID, d.ProductID);
-            var hardwareMatches = hardware.Any(h => h.UsbIds.Contains(deviceUsbKey));
-
-            return (
-                hardwareMatches,
-                hardwareMatches ? hwDetails : default!
-            );
-        }
-
         return deviceList
             .GetHidDevices()
             .SelectWhere(device =>
             {
-                var (success, hardware) = MatchingHardware(device);
-                var value = success ? new { HardwareInfo = hardware, Device = device } : default!;
+                var usbId = new UsbVendorProductPair(device.VendorID, device.ProductID);
+                var hardwareInfo = FindMatchingHardware(usbId, hardware);
+                var success = hardwareInfo is not null;
+                var value = success ? new { HardwareInfo = hardwareInfo!, Device = device } : default!;
 
                 return (success, value);
             })
@@ -54,5 +33,33 @@ internal static class DeviceListExtensions
                 i.HardwareInfo.Keys,
                 options
             ));
+    }
+
+    /// <summary>
+    /// Looks up the hardware information for a HID device with the given USB ids.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the device is not a known Stream Deck (most HID devices of a computer
+    /// are something else, for example a mouse or a keyboard), or if it is not one of the
+    /// given <paramref name="hardware"/> types. Without hardware types every known device matches.
+    /// </returns>
+    internal static UsbHardwareIdAndDriver? FindMatchingHardware(
+        UsbVendorProductPair usbId,
+        IUsbHidHardware[]? hardware
+    )
+    {
+        var hardwareInfo = Hardware.GetInternalHardwareInfos(usbId);
+
+        if (hardwareInfo is null)
+        {
+            return null;
+        }
+
+        if (hardware is null || hardware.Length < 1)
+        {
+            return hardwareInfo;
+        }
+
+        return hardware.Any(h => h.UsbIds.Contains(usbId)) ? hardwareInfo : null;
     }
 }
