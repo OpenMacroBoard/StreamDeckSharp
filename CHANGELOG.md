@@ -18,6 +18,7 @@ I'm trying to keep it up to date, but I'm a lazy bastard - when in doubt - check
 ### Fixed
 - `StreamDeck.OpenDevice(bool useWriteCache, params IUsbHidHardware[] hardware)` ignored `useWriteCache` and always used the write cache.
 - Finding devices (`StreamDeck.EnumerateDevices`, `StreamDeck.OpenDevice`, `StreamDeckListener`) threw `InvalidOperationException` ("Hardware information lookup failed.") as soon as the computer had any HID device that is not a Stream Deck, for example a mouse. Such devices are skipped again. The bug was in `v11.0-beta.1`, not in `v10.0` ([#77](https://github.com/OpenMacroBoard/StreamDeckSharp/issues/77)).
+- `StreamDeck.OpenDevice(string devicePath, ...)` and `StreamDeckDeviceReference.Open()` threw `InvalidOperationException` ("Sequence contains no matching element") when the device was not connected (any more). They now throw `StreamDeckNotFoundException`, as documented.
 
 ## [v5.0.0-preview] - 2023-08-01
 Again another preview because I'm pretty busy right now.

@@ -71,7 +71,7 @@ public static class StreamDeck
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        var dev = DeviceList.Local.GetHidDevices().First(d => d.DevicePath == devicePath);
+        var dev = DeviceList.Local.GetHidDevices().FirstOrDefault(d => d.DevicePath == devicePath);
         return FromHid(dev ?? throw new StreamDeckNotFoundException(), options);
     }
 

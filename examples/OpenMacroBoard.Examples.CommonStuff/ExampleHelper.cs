@@ -1,6 +1,7 @@
 using OpenMacroBoard.SDK;
 using OpenMacroBoard.SocketIO;
 using StreamDeckSharp;
+using StreamDeckSharp.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -114,10 +115,27 @@ public static class ExampleHelper
 
             if (id >= 0 && id < refcopyDeviceList.Count)
             {
+                if (!refcopyDeviceList[id].Connected)
+                {
+                    // The list also shows devices that were unplugged; those cannot be opened.
+                    continue;
+                }
+
+                IMacroBoard board;
+
+                try
+                {
+                    board = refcopyDeviceList[id].Open();
+                }
+                catch (StreamDeckNotFoundException)
+                {
+                    // The device was unplugged between the check above and opening it.
+                    continue;
+                }
+
                 Console.Clear();
 
-                var device = refcopyDeviceList[id]
-                    .Open()
+                var device = board
                     .WithDisconnectReplay()
                     .WithButtonPressEffect();
 
