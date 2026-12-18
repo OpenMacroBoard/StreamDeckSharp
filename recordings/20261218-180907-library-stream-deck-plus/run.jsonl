@@ -1,0 +1,464 @@
+{"utc":"2026-12-18T17:09:07.226202Z","t":0.001,"task":0,"kind":"start","mode":"library","seed":-2143910077,"os":"Unix 7.0.0.43","arguments":[]}
+{"utc":"2026-12-18T17:09:08.005825Z","t":0.781,"task":0,"kind":"capture-started","tool":"usbmon","device":"/dev/usbmon0","ringSizeSet":true}
+{"utc":"2026-12-18T17:09:46.144098Z","t":38.919,"task":0,"kind":"device-connected","devices":["Stream Deck \u002B | /sys/devices/pci0000:00/0000:00:14.0/usb3/3-4/3-4:1.0/0003:0FD9:0084.004A/hidraw/hidraw4"]}
+{"utc":"2026-12-18T17:09:46.157441Z","t":38.932,"task":0,"kind":"device-opened","writeCache":false}
+{"utc":"2026-12-18T17:09:46.158829Z","t":38.934,"task":0,"kind":"board","keys":8,"keysX":4,"keysY":2,"displays":["0: 120x120","1: 120x120","2: 120x120","3: 120x120","4: 120x120","5: 120x120","6: 120x120","7: 120x120","8: 800x100"],"buttons":12,"dials":["0: stepsPerTurn=30 button=8","1: stepsPerTurn=30 button=9","2: stepsPerTurn=30 button=10","3: stepsPerTurn=30 button=11"],"touchSurfaces":["0: 800x100"]}
+{"utc":"2026-12-18T17:09:48.127135Z","t":40.902,"task":0,"kind":"tasks-selected","typed":"","tasks":[1,2,3,4,5,6,7,9,10,11,13,14,15,16,17]}
+{"utc":"2026-12-18T17:09:48.129210Z","t":40.904,"task":0,"kind":"answer-check"}
+{"utc":"2026-12-18T17:09:48.143405Z","t":40.918,"task":0,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:09:51.781108Z","t":44.556,"task":0,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:09:51.781333Z","t":44.556,"task":0,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:09:51.781634Z","t":44.556,"task":0,"kind":"answer-check-result","onDevice":true,"yesDrawnOnKey":4,"pressedKey":4}
+{"utc":"2026-12-18T17:09:51.792659Z","t":44.567,"task":0,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:09:51.792693Z","t":44.567,"task":0,"kind":"said","text":"Good: answer questions by pressing the key with your answer. The PC keyboard works too."}
+{"utc":"2026-12-18T17:09:51.793358Z","t":44.568,"task":1,"kind":"task-start","title":"Read firmware version and serial number"}
+{"utc":"2026-12-18T17:09:51.859888Z","t":44.635,"task":1,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:09:51.859948Z","t":44.635,"task":1,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:09:52.994921Z","t":45.77,"task":1,"kind":"said","text":"Reading firmware version and serial number ..."}
+{"utc":"2026-12-18T17:09:52.996508Z","t":45.771,"task":1,"kind":"result","firmware":" 2.0.3.1"}
+{"utc":"2026-12-18T17:09:52.997016Z","t":45.772,"task":1,"kind":"result","serial":"\fEL18L1A06104"}
+{"utc":"2026-12-18T17:09:52.997112Z","t":45.772,"task":1,"kind":"task-end"}
+{"utc":"2026-12-18T17:09:54.197200Z","t":46.972,"task":2,"kind":"task-start","title":"Brightness"}
+{"utc":"2026-12-18T17:09:55.397990Z","t":48.173,"task":2,"kind":"said","text":"Watch the device: it gets dark and bright again ..."}
+{"utc":"2026-12-18T17:09:55.458381Z","t":48.233,"task":2,"kind":"sent","what":"all displays white"}
+{"utc":"2026-12-18T17:09:56.660038Z","t":49.435,"task":2,"kind":"sent","what":"brightness","percent":100}
+{"utc":"2026-12-18T17:09:57.860588Z","t":50.635,"task":2,"kind":"sent","what":"brightness","percent":10}
+{"utc":"2026-12-18T17:09:59.061182Z","t":51.836,"task":2,"kind":"sent","what":"brightness","percent":100}
+{"utc":"2026-12-18T17:10:00.269899Z","t":53.045,"task":2,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:10:04.890070Z","t":57.665,"task":2,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:10:04.890128Z","t":57.665,"task":2,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:10:04.890489Z","t":57.665,"task":2,"kind":"answer","name":"brightness-changed","question":"Did the device get dark and bright again?","options":["yes","no"],"answer":"yes","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:10:04.999766Z","t":57.774,"task":2,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:10:04.999839Z","t":57.775,"task":2,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:10:05.296962Z","t":58.072,"task":2,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:10:05.320609Z","t":58.095,"task":2,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:05.320623Z","t":58.095,"task":2,"kind":"task-end"}
+{"utc":"2026-12-18T17:10:06.520878Z","t":59.296,"task":3,"kind":"task-start","title":"Key colors (order of red, green, blue)"}
+{"utc":"2026-12-18T17:10:07.744948Z","t":60.52,"task":3,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:07.750711Z","t":60.525,"task":3,"kind":"sent","what":"key color","key":0,"color":"blue"}
+{"utc":"2026-12-18T17:10:07.753651Z","t":60.528,"task":3,"kind":"sent","what":"key color","key":1,"color":"red"}
+{"utc":"2026-12-18T17:10:07.756351Z","t":60.531,"task":3,"kind":"sent","what":"key color","key":2,"color":"green"}
+{"utc":"2026-12-18T17:10:10.329661Z","t":63.104,"task":3,"kind":"event","text":"key 1 down"}
+{"utc":"2026-12-18T17:10:10.329700Z","t":63.104,"task":3,"kind":"event","text":"button 1 down"}
+{"utc":"2026-12-18T17:10:10.329810Z","t":63.104,"task":3,"kind":"picked-key","name":"color-red-0","question":"Three keys show plain colors. Press the RED one.","key":1,"via":"device"}
+{"utc":"2026-12-18T17:10:10.330045Z","t":63.105,"task":3,"kind":"said","text":"key 1"}
+{"utc":"2026-12-18T17:10:10.429663Z","t":63.204,"task":3,"kind":"event","text":"key 1 up"}
+{"utc":"2026-12-18T17:10:10.429693Z","t":63.204,"task":3,"kind":"event","text":"button 1 up"}
+{"utc":"2026-12-18T17:10:10.730153Z","t":63.505,"task":3,"kind":"result","check":"key that was sent red","expectedKey":1,"pressedKey":1,"matches":true}
+{"utc":"2026-12-18T17:10:12.699609Z","t":65.474,"task":3,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:10:12.699648Z","t":65.474,"task":3,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:10:12.699701Z","t":65.474,"task":3,"kind":"picked-key","name":"color-blue-0","question":"Three keys show plain colors. Press the BLUE one.","key":0,"via":"device"}
+{"utc":"2026-12-18T17:10:12.699737Z","t":65.474,"task":3,"kind":"said","text":"key 0"}
+{"utc":"2026-12-18T17:10:12.799656Z","t":65.574,"task":3,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:10:12.799700Z","t":65.574,"task":3,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:10:13.100024Z","t":65.875,"task":3,"kind":"result","check":"key that was sent blue","expectedKey":0,"pressedKey":0,"matches":true}
+{"utc":"2026-12-18T17:10:13.103330Z","t":65.878,"task":3,"kind":"sent","what":"key color","key":0,"color":"red"}
+{"utc":"2026-12-18T17:10:13.106178Z","t":65.881,"task":3,"kind":"sent","what":"key color","key":1,"color":"green"}
+{"utc":"2026-12-18T17:10:13.109099Z","t":65.884,"task":3,"kind":"sent","what":"key color","key":2,"color":"blue"}
+{"utc":"2026-12-18T17:10:15.199617Z","t":67.974,"task":3,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:10:15.199656Z","t":67.974,"task":3,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:10:15.199754Z","t":67.974,"task":3,"kind":"picked-key","name":"color-red-1","question":"Three keys show plain colors. Press the RED one.","key":0,"via":"device"}
+{"utc":"2026-12-18T17:10:15.199772Z","t":67.974,"task":3,"kind":"said","text":"key 0"}
+{"utc":"2026-12-18T17:10:15.309618Z","t":68.084,"task":3,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:10:15.309669Z","t":68.084,"task":3,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:10:15.600029Z","t":68.375,"task":3,"kind":"result","check":"key that was sent red","expectedKey":0,"pressedKey":0,"matches":true}
+{"utc":"2026-12-18T17:10:16.729861Z","t":69.505,"task":3,"kind":"event","text":"key 2 down"}
+{"utc":"2026-12-18T17:10:16.729892Z","t":69.505,"task":3,"kind":"event","text":"button 2 down"}
+{"utc":"2026-12-18T17:10:16.729924Z","t":69.505,"task":3,"kind":"picked-key","name":"color-blue-1","question":"Three keys show plain colors. Press the BLUE one.","key":2,"via":"device"}
+{"utc":"2026-12-18T17:10:16.729936Z","t":69.505,"task":3,"kind":"said","text":"key 2"}
+{"utc":"2026-12-18T17:10:16.809701Z","t":69.584,"task":3,"kind":"event","text":"key 2 up"}
+{"utc":"2026-12-18T17:10:16.809732Z","t":69.584,"task":3,"kind":"event","text":"button 2 up"}
+{"utc":"2026-12-18T17:10:17.130161Z","t":69.905,"task":3,"kind":"result","check":"key that was sent blue","expectedKey":2,"pressedKey":2,"matches":true}
+{"utc":"2026-12-18T17:10:17.153600Z","t":69.928,"task":3,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:17.153613Z","t":69.928,"task":3,"kind":"task-end"}
+{"utc":"2026-12-18T17:10:18.353714Z","t":71.128,"task":4,"kind":"task-start","title":"Key numbers (which key is which)"}
+{"utc":"2026-12-18T17:10:19.557902Z","t":72.333,"task":4,"kind":"sent","what":"key number","key":0}
+{"utc":"2026-12-18T17:10:19.561494Z","t":72.336,"task":4,"kind":"sent","what":"key number","key":1}
+{"utc":"2026-12-18T17:10:19.564815Z","t":72.34,"task":4,"kind":"sent","what":"key number","key":2}
+{"utc":"2026-12-18T17:10:19.568028Z","t":72.343,"task":4,"kind":"sent","what":"key number","key":3}
+{"utc":"2026-12-18T17:10:19.570999Z","t":72.346,"task":4,"kind":"sent","what":"key number","key":4}
+{"utc":"2026-12-18T17:10:19.574428Z","t":72.349,"task":4,"kind":"sent","what":"key number","key":5}
+{"utc":"2026-12-18T17:10:19.577423Z","t":72.352,"task":4,"kind":"sent","what":"key number","key":6}
+{"utc":"2026-12-18T17:10:19.580287Z","t":72.355,"task":4,"kind":"sent","what":"key number","key":7}
+{"utc":"2026-12-18T17:10:19.580332Z","t":72.355,"task":4,"kind":"said","text":"Every key shows a number."}
+{"utc":"2026-12-18T17:10:23.569523Z","t":76.344,"task":4,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:10:23.569552Z","t":76.344,"task":4,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:10:23.569599Z","t":76.344,"task":4,"kind":"picked-key","name":"number-0","question":"Press the key that shows the number 0.","key":0,"via":"device"}
+{"utc":"2026-12-18T17:10:23.569611Z","t":76.344,"task":4,"kind":"said","text":"key 0"}
+{"utc":"2026-12-18T17:10:23.679563Z","t":76.454,"task":4,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:10:23.679591Z","t":76.454,"task":4,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:10:23.969900Z","t":76.745,"task":4,"kind":"result","check":"key that was sent the number 0","expectedKey":0,"pressedKey":0,"matches":true}
+{"utc":"2026-12-18T17:10:26.249546Z","t":79.024,"task":4,"kind":"event","text":"key 7 down"}
+{"utc":"2026-12-18T17:10:26.249573Z","t":79.024,"task":4,"kind":"event","text":"button 7 down"}
+{"utc":"2026-12-18T17:10:26.249632Z","t":79.024,"task":4,"kind":"picked-key","name":"number-7","question":"Press the key that shows the number 7.","key":7,"via":"device"}
+{"utc":"2026-12-18T17:10:26.249645Z","t":79.024,"task":4,"kind":"said","text":"key 7"}
+{"utc":"2026-12-18T17:10:26.359463Z","t":79.134,"task":4,"kind":"event","text":"key 7 up"}
+{"utc":"2026-12-18T17:10:26.359486Z","t":79.134,"task":4,"kind":"event","text":"button 7 up"}
+{"utc":"2026-12-18T17:10:26.649899Z","t":79.425,"task":4,"kind":"result","check":"key that was sent the number 7","expectedKey":7,"pressedKey":7,"matches":true}
+{"utc":"2026-12-18T17:10:29.569577Z","t":82.344,"task":4,"kind":"event","text":"key 6 down"}
+{"utc":"2026-12-18T17:10:29.569605Z","t":82.344,"task":4,"kind":"event","text":"button 6 down"}
+{"utc":"2026-12-18T17:10:29.569664Z","t":82.344,"task":4,"kind":"picked-key","name":"number-6","question":"Press the key that shows the number 6.","key":6,"via":"device"}
+{"utc":"2026-12-18T17:10:29.569676Z","t":82.344,"task":4,"kind":"said","text":"key 6"}
+{"utc":"2026-12-18T17:10:29.679525Z","t":82.454,"task":4,"kind":"event","text":"key 6 up"}
+{"utc":"2026-12-18T17:10:29.679569Z","t":82.454,"task":4,"kind":"event","text":"button 6 up"}
+{"utc":"2026-12-18T17:10:29.969978Z","t":82.745,"task":4,"kind":"result","check":"key that was sent the number 6","expectedKey":6,"pressedKey":6,"matches":true}
+{"utc":"2026-12-18T17:10:31.178234Z","t":83.953,"task":4,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:10:35.989483Z","t":88.764,"task":4,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:10:35.989527Z","t":88.764,"task":4,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:10:35.989624Z","t":88.764,"task":4,"kind":"answer","name":"numbers-in-order","question":"Do the numbers count 0, 1, 2 ... from the top left, row by row?","options":["yes","no"],"answer":"yes","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:10:36.079462Z","t":88.854,"task":4,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:10:36.079485Z","t":88.854,"task":4,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:10:36.396183Z","t":89.171,"task":4,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:10:36.418118Z","t":89.193,"task":4,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:36.418128Z","t":89.193,"task":4,"kind":"task-end"}
+{"utc":"2026-12-18T17:10:37.618379Z","t":90.393,"task":5,"kind":"task-start","title":"Key orientation (turned or mirrored)"}
+{"utc":"2026-12-18T17:10:38.841387Z","t":91.616,"task":5,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:38.845609Z","t":91.62,"task":5,"kind":"sent","what":"key orientation","key":0,"sentAs":"upright"}
+{"utc":"2026-12-18T17:10:38.849066Z","t":91.624,"task":5,"kind":"sent","what":"key orientation","key":1,"sentAs":"rotated 90 counterclockwise"}
+{"utc":"2026-12-18T17:10:38.852494Z","t":91.627,"task":5,"kind":"sent","what":"key orientation","key":2,"sentAs":"mirrored top-bottom"}
+{"utc":"2026-12-18T17:10:38.855808Z","t":91.63,"task":5,"kind":"sent","what":"key orientation","key":3,"sentAs":"mirrored left-right"}
+{"utc":"2026-12-18T17:10:38.858691Z","t":91.633,"task":5,"kind":"sent","what":"key orientation","key":4,"sentAs":"rotated 180"}
+{"utc":"2026-12-18T17:10:38.862231Z","t":91.637,"task":5,"kind":"sent","what":"key orientation","key":5,"sentAs":"rotated 90 clockwise"}
+{"utc":"2026-12-18T17:10:42.729448Z","t":95.504,"task":5,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:10:42.729471Z","t":95.504,"task":5,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:10:42.729524Z","t":95.504,"task":5,"kind":"picked-key","name":"orientation-0","question":"Several keys show \u0022FR7\u0022, most of them turned or mirrored. Press the one that reads normally.","key":0,"via":"device"}
+{"utc":"2026-12-18T17:10:42.729544Z","t":95.504,"task":5,"kind":"said","text":"key 0"}
+{"utc":"2026-12-18T17:10:42.839541Z","t":95.614,"task":5,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:10:42.839570Z","t":95.614,"task":5,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:10:43.129680Z","t":95.904,"task":5,"kind":"result","check":"variant that looks upright on the device","pressedKey":0,"sentAs":"upright"}
+{"utc":"2026-12-18T17:10:43.132960Z","t":95.908,"task":5,"kind":"sent","what":"key orientation","key":0,"sentAs":"rotated 90 clockwise"}
+{"utc":"2026-12-18T17:10:43.136816Z","t":95.912,"task":5,"kind":"sent","what":"key orientation","key":1,"sentAs":"mirrored top-bottom"}
+{"utc":"2026-12-18T17:10:43.140249Z","t":95.915,"task":5,"kind":"sent","what":"key orientation","key":2,"sentAs":"rotated 180"}
+{"utc":"2026-12-18T17:10:43.143381Z","t":95.918,"task":5,"kind":"sent","what":"key orientation","key":3,"sentAs":"rotated 90 counterclockwise"}
+{"utc":"2026-12-18T17:10:43.145897Z","t":95.921,"task":5,"kind":"sent","what":"key orientation","key":4,"sentAs":"upright"}
+{"utc":"2026-12-18T17:10:43.148584Z","t":95.923,"task":5,"kind":"sent","what":"key orientation","key":5,"sentAs":"mirrored left-right"}
+{"utc":"2026-12-18T17:10:45.679385Z","t":98.454,"task":5,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:10:45.679425Z","t":98.454,"task":5,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:10:45.679475Z","t":98.454,"task":5,"kind":"picked-key","name":"orientation-1","question":"Several keys show \u0022FR7\u0022, most of them turned or mirrored. Press the one that reads normally.","key":4,"via":"device"}
+{"utc":"2026-12-18T17:10:45.679489Z","t":98.454,"task":5,"kind":"said","text":"key 4"}
+{"utc":"2026-12-18T17:10:45.799428Z","t":98.574,"task":5,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:10:45.799453Z","t":98.574,"task":5,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:10:46.079580Z","t":98.854,"task":5,"kind":"result","check":"variant that looks upright on the device","pressedKey":4,"sentAs":"upright"}
+{"utc":"2026-12-18T17:10:46.102033Z","t":98.877,"task":5,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:46.102046Z","t":98.877,"task":5,"kind":"task-end"}
+{"utc":"2026-12-18T17:10:47.302246Z","t":100.077,"task":6,"kind":"task-start","title":"Key image edges"}
+{"utc":"2026-12-18T17:10:48.525437Z","t":101.3,"task":6,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:10:48.528534Z","t":101.303,"task":6,"kind":"sent","what":"key frame image","key":0}
+{"utc":"2026-12-18T17:10:48.531039Z","t":101.306,"task":6,"kind":"sent","what":"key frame image","key":3}
+{"utc":"2026-12-18T17:10:49.737920Z","t":102.513,"task":6,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:10:53.139386Z","t":105.914,"task":6,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:10:53.139431Z","t":105.914,"task":6,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:10:53.139493Z","t":105.914,"task":6,"kind":"answer","name":"frame-complete","question":"The top left and top right key show a white frame. Is it complete on all four sides of both?","options":["yes","no"],"answer":"yes","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:10:53.239418Z","t":106.014,"task":6,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:10:53.239449Z","t":106.014,"task":6,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:10:53.545849Z","t":106.321,"task":6,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:10:54.758682Z","t":107.533,"task":6,"kind":"answer-keys-shown","keys":[4,5,6,7],"labels":["TOP LEFT","TOP RIGHT","BOTTOM LEFT","BOTTOM RIGHT"]}
+{"utc":"2026-12-18T17:11:01.179235Z","t":113.954,"task":6,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:11:01.179271Z","t":113.954,"task":6,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:11:01.179360Z","t":113.954,"task":6,"kind":"answer","name":"frame-red-corner","question":"In which corner of those keys is the RED square?","options":["top left","top right","bottom left","bottom right"],"answer":"top left","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:11:01.269300Z","t":114.044,"task":6,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:11:01.269334Z","t":114.044,"task":6,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:11:01.591737Z","t":114.366,"task":6,"kind":"answer-keys-cleared","keys":[4,5,6,7]}
+{"utc":"2026-12-18T17:11:01.615531Z","t":114.39,"task":6,"kind":"sent","what":"all keys black"}
+{"utc":"2026-12-18T17:11:01.615542Z","t":114.39,"task":6,"kind":"task-end"}
+{"utc":"2026-12-18T17:11:02.815822Z","t":115.591,"task":7,"kind":"task-start","title":"Other screens (touch strip, info screen)"}
+{"utc":"2026-12-18T17:11:04.031803Z","t":116.806,"task":7,"kind":"sent","what":"screen image","display":8,"width":800,"height":100}
+{"utc":"2026-12-18T17:11:05.246484Z","t":118.021,"task":7,"kind":"answer-keys-shown","keys":[4,5,6,7],"labels":["CORRECT","UPSIDE DOWN","MIRRORED","NOTHING"]}
+{"utc":"2026-12-18T17:11:11.449160Z","t":124.224,"task":7,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:11:11.449197Z","t":124.224,"task":7,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:11:11.449532Z","t":124.224,"task":7,"kind":"answer","name":"screen-8-look","question":"A screen that is no key should show \u0022SCREEN 8\u0022 in a white frame. How does it look?","options":["correct","upside down","mirrored","nothing"],"answer":"correct","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:11:11.539081Z","t":124.314,"task":7,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:11:11.539112Z","t":124.314,"task":7,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:11:11.860596Z","t":124.635,"task":7,"kind":"answer-keys-cleared","keys":[4,5,6,7]}
+{"utc":"2026-12-18T17:11:13.067521Z","t":125.842,"task":7,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:11:18.799238Z","t":131.574,"task":7,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:11:18.799282Z","t":131.574,"task":7,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:11:18.799405Z","t":131.574,"task":7,"kind":"answer","name":"screen-8-frame","question":"Is the white frame complete on all four sides, with a RED square at the top left?","options":["yes","no"],"answer":"yes","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:11:18.889727Z","t":131.664,"task":7,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:11:18.889759Z","t":131.664,"task":7,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:11:19.205726Z","t":131.98,"task":7,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:11:19.219709Z","t":131.994,"task":7,"kind":"sent","what":"screen black","display":8}
+{"utc":"2026-12-18T17:11:19.219741Z","t":131.994,"task":7,"kind":"task-end"}
+{"utc":"2026-12-18T17:11:20.419991Z","t":133.195,"task":9,"kind":"task-start","title":"Logo"}
+{"utc":"2026-12-18T17:11:21.620608Z","t":134.395,"task":9,"kind":"said","text":"Watch the device: it shows its logo for a moment ..."}
+{"utc":"2026-12-18T17:11:21.620872Z","t":134.396,"task":9,"kind":"sent","what":"logo"}
+{"utc":"2026-12-18T17:11:25.228275Z","t":138.003,"task":9,"kind":"answer-keys-shown","keys":[4,7],"labels":["YES","NO"]}
+{"utc":"2026-12-18T17:11:27.529187Z","t":140.304,"task":9,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:11:27.529230Z","t":140.304,"task":9,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:11:27.529310Z","t":140.304,"task":9,"kind":"answer","name":"logo-seen","question":"Did the device show its logo (before the answers appeared)?","options":["yes","no"],"answer":"yes","via":"device","pressedKey":4}
+{"utc":"2026-12-18T17:11:27.609117Z","t":140.384,"task":9,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:11:27.609151Z","t":140.384,"task":9,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:11:27.935266Z","t":140.71,"task":9,"kind":"answer-keys-cleared","keys":[4,7]}
+{"utc":"2026-12-18T17:11:27.935301Z","t":140.71,"task":9,"kind":"task-end"}
+{"utc":"2026-12-18T17:11:29.135374Z","t":141.91,"task":10,"kind":"task-start","title":"Press every key"}
+{"utc":"2026-12-18T17:11:30.339187Z","t":143.114,"task":10,"kind":"sent","what":"key white","key":0}
+{"utc":"2026-12-18T17:11:30.339658Z","t":143.114,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 1, column 1).","expected":["key 0 down","key 0 up"]}
+{"utc":"2026-12-18T17:11:31.359167Z","t":144.134,"task":10,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:11:31.359203Z","t":144.134,"task":10,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:11:31.459236Z","t":144.234,"task":10,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:11:31.459270Z","t":144.234,"task":10,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:11:31.459344Z","t":144.234,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:31.459355Z","t":144.234,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:31.462192Z","t":144.237,"task":10,"kind":"sent","what":"key black","key":0}
+{"utc":"2026-12-18T17:11:31.465090Z","t":144.24,"task":10,"kind":"sent","what":"key white","key":1}
+{"utc":"2026-12-18T17:11:31.465142Z","t":144.24,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 1, column 2).","expected":["key 1 down","key 1 up"]}
+{"utc":"2026-12-18T17:11:31.849284Z","t":144.624,"task":10,"kind":"event","text":"key 1 down"}
+{"utc":"2026-12-18T17:11:31.849328Z","t":144.624,"task":10,"kind":"event","text":"button 1 down"}
+{"utc":"2026-12-18T17:11:31.899222Z","t":144.674,"task":10,"kind":"event","text":"key 1 up"}
+{"utc":"2026-12-18T17:11:31.899249Z","t":144.674,"task":10,"kind":"event","text":"button 1 up"}
+{"utc":"2026-12-18T17:11:31.899254Z","t":144.674,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:31.899264Z","t":144.674,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:31.902074Z","t":144.677,"task":10,"kind":"sent","what":"key black","key":1}
+{"utc":"2026-12-18T17:11:31.904756Z","t":144.679,"task":10,"kind":"sent","what":"key white","key":2}
+{"utc":"2026-12-18T17:11:31.904816Z","t":144.68,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 1, column 3).","expected":["key 2 down","key 2 up"]}
+{"utc":"2026-12-18T17:11:32.259148Z","t":145.034,"task":10,"kind":"event","text":"key 2 down"}
+{"utc":"2026-12-18T17:11:32.259177Z","t":145.034,"task":10,"kind":"event","text":"button 2 down"}
+{"utc":"2026-12-18T17:11:32.339248Z","t":145.114,"task":10,"kind":"event","text":"key 2 up"}
+{"utc":"2026-12-18T17:11:32.339282Z","t":145.114,"task":10,"kind":"event","text":"button 2 up"}
+{"utc":"2026-12-18T17:11:32.339331Z","t":145.114,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:32.339339Z","t":145.114,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:32.343953Z","t":145.119,"task":10,"kind":"sent","what":"key black","key":2}
+{"utc":"2026-12-18T17:11:32.346908Z","t":145.122,"task":10,"kind":"sent","what":"key white","key":3}
+{"utc":"2026-12-18T17:11:32.346980Z","t":145.122,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 1, column 4).","expected":["key 3 down","key 3 up"]}
+{"utc":"2026-12-18T17:11:32.629274Z","t":145.404,"task":10,"kind":"event","text":"key 3 down"}
+{"utc":"2026-12-18T17:11:32.629308Z","t":145.404,"task":10,"kind":"event","text":"button 3 down"}
+{"utc":"2026-12-18T17:11:32.709120Z","t":145.484,"task":10,"kind":"event","text":"key 3 up"}
+{"utc":"2026-12-18T17:11:32.709153Z","t":145.484,"task":10,"kind":"event","text":"button 3 up"}
+{"utc":"2026-12-18T17:11:32.709227Z","t":145.484,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:32.709242Z","t":145.484,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:32.712704Z","t":145.487,"task":10,"kind":"sent","what":"key black","key":3}
+{"utc":"2026-12-18T17:11:32.715741Z","t":145.49,"task":10,"kind":"sent","what":"key white","key":4}
+{"utc":"2026-12-18T17:11:32.715797Z","t":145.49,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 2, column 1).","expected":["key 4 down","key 4 up"]}
+{"utc":"2026-12-18T17:11:33.108955Z","t":145.884,"task":10,"kind":"event","text":"key 4 down"}
+{"utc":"2026-12-18T17:11:33.108986Z","t":145.884,"task":10,"kind":"event","text":"button 4 down"}
+{"utc":"2026-12-18T17:11:33.199274Z","t":145.974,"task":10,"kind":"event","text":"key 4 up"}
+{"utc":"2026-12-18T17:11:33.199311Z","t":145.974,"task":10,"kind":"event","text":"button 4 up"}
+{"utc":"2026-12-18T17:11:33.199446Z","t":145.974,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:33.199457Z","t":145.974,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:33.202236Z","t":145.977,"task":10,"kind":"sent","what":"key black","key":4}
+{"utc":"2026-12-18T17:11:33.205041Z","t":145.98,"task":10,"kind":"sent","what":"key white","key":5}
+{"utc":"2026-12-18T17:11:33.205088Z","t":145.98,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 2, column 2).","expected":["key 5 down","key 5 up"]}
+{"utc":"2026-12-18T17:11:33.519300Z","t":146.294,"task":10,"kind":"event","text":"key 5 down"}
+{"utc":"2026-12-18T17:11:33.519341Z","t":146.294,"task":10,"kind":"event","text":"button 5 down"}
+{"utc":"2026-12-18T17:11:33.609056Z","t":146.384,"task":10,"kind":"event","text":"key 5 up"}
+{"utc":"2026-12-18T17:11:33.609082Z","t":146.384,"task":10,"kind":"event","text":"button 5 up"}
+{"utc":"2026-12-18T17:11:33.609092Z","t":146.384,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:33.609104Z","t":146.384,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:33.612121Z","t":146.387,"task":10,"kind":"sent","what":"key black","key":5}
+{"utc":"2026-12-18T17:11:33.614754Z","t":146.389,"task":10,"kind":"sent","what":"key white","key":6}
+{"utc":"2026-12-18T17:11:33.614798Z","t":146.389,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 2, column 3).","expected":["key 6 down","key 6 up"]}
+{"utc":"2026-12-18T17:11:33.919249Z","t":146.694,"task":10,"kind":"event","text":"key 6 down"}
+{"utc":"2026-12-18T17:11:33.919278Z","t":146.694,"task":10,"kind":"event","text":"button 6 down"}
+{"utc":"2026-12-18T17:11:33.999239Z","t":146.774,"task":10,"kind":"event","text":"key 6 up"}
+{"utc":"2026-12-18T17:11:33.999258Z","t":146.774,"task":10,"kind":"event","text":"button 6 up"}
+{"utc":"2026-12-18T17:11:33.999324Z","t":146.774,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:33.999336Z","t":146.774,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:34.002275Z","t":146.777,"task":10,"kind":"sent","what":"key black","key":6}
+{"utc":"2026-12-18T17:11:34.005108Z","t":146.78,"task":10,"kind":"sent","what":"key white","key":7}
+{"utc":"2026-12-18T17:11:34.005155Z","t":146.78,"task":10,"kind":"instruction","text":"Press and release the WHITE key (row 2, column 4).","expected":["key 7 down","key 7 up"]}
+{"utc":"2026-12-18T17:11:34.299243Z","t":147.074,"task":10,"kind":"event","text":"key 7 down"}
+{"utc":"2026-12-18T17:11:34.299275Z","t":147.074,"task":10,"kind":"event","text":"button 7 down"}
+{"utc":"2026-12-18T17:11:34.379246Z","t":147.154,"task":10,"kind":"event","text":"key 7 up"}
+{"utc":"2026-12-18T17:11:34.379274Z","t":147.154,"task":10,"kind":"event","text":"button 7 up"}
+{"utc":"2026-12-18T17:11:34.379321Z","t":147.154,"task":10,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:34.379330Z","t":147.154,"task":10,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:34.382953Z","t":147.158,"task":10,"kind":"sent","what":"key black","key":7}
+{"utc":"2026-12-18T17:11:34.382983Z","t":147.158,"task":10,"kind":"task-end"}
+{"utc":"2026-12-18T17:11:35.583240Z","t":148.358,"task":11,"kind":"task-start","title":"Two keys at once"}
+{"utc":"2026-12-18T17:11:36.783516Z","t":149.558,"task":11,"kind":"instruction","text":"Hold the first key (top left), press and release the second key (right of it), release the first key.","expected":["key 0 down","key 1 down","key 1 up","key 0 up"]}
+{"utc":"2026-12-18T17:11:38.319298Z","t":151.094,"task":11,"kind":"event","text":"key 0 down"}
+{"utc":"2026-12-18T17:11:38.319331Z","t":151.094,"task":11,"kind":"event","text":"button 0 down"}
+{"utc":"2026-12-18T17:11:38.598952Z","t":151.374,"task":11,"kind":"event","text":"key 1 down"}
+{"utc":"2026-12-18T17:11:38.598984Z","t":151.374,"task":11,"kind":"event","text":"button 1 down"}
+{"utc":"2026-12-18T17:11:38.739092Z","t":151.514,"task":11,"kind":"event","text":"key 1 up"}
+{"utc":"2026-12-18T17:11:38.739130Z","t":151.514,"task":11,"kind":"event","text":"button 1 up"}
+{"utc":"2026-12-18T17:11:39.129094Z","t":151.904,"task":11,"kind":"event","text":"key 0 up"}
+{"utc":"2026-12-18T17:11:39.129134Z","t":151.904,"task":11,"kind":"event","text":"button 0 up"}
+{"utc":"2026-12-18T17:11:39.129290Z","t":151.904,"task":11,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:39.129304Z","t":151.904,"task":11,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:39.129316Z","t":151.904,"task":11,"kind":"task-end"}
+{"utc":"2026-12-18T17:11:40.329387Z","t":153.104,"task":13,"kind":"task-start","title":"Dials: one click each way, push"}
+{"utc":"2026-12-18T17:11:41.530110Z","t":154.305,"task":13,"kind":"instruction","text":"Turn dial 1 (from the left) ONE click clockwise.","expected":["dial 0 steps 1"]}
+{"utc":"2026-12-18T17:11:47.210596Z","t":159.985,"task":13,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:11:47.210683Z","t":159.985,"task":13,"kind":"result","outcome":"unexpected","seen":"dial 0 steps -1","waitingFor":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:11:47.210702Z","t":159.985,"task":13,"kind":"said","text":"got \u0022dial 0 steps -1\u0022, waiting for \u0022dial 0 steps 1\u0022"}
+{"utc":"2026-12-18T17:11:48.408965Z","t":161.184,"task":13,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:11:48.409170Z","t":161.184,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:48.409198Z","t":161.184,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:48.409221Z","t":161.184,"task":13,"kind":"instruction","text":"Turn dial 1 (from the left) ONE click counterclockwise.","expected":["dial 0 steps -1"]}
+{"utc":"2026-12-18T17:11:52.208858Z","t":164.984,"task":13,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:11:52.208931Z","t":164.984,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:52.208939Z","t":164.984,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:52.208970Z","t":164.984,"task":13,"kind":"instruction","text":"Push and release dial 1 (from the left).","expected":["button 8 down","button 8 up"]}
+{"utc":"2026-12-18T17:11:55.169329Z","t":167.944,"task":13,"kind":"event","text":"button 8 down"}
+{"utc":"2026-12-18T17:11:55.369105Z","t":168.144,"task":13,"kind":"event","text":"button 8 up"}
+{"utc":"2026-12-18T17:11:55.369268Z","t":168.144,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:11:55.369295Z","t":168.144,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:11:55.369324Z","t":168.144,"task":13,"kind":"instruction","text":"Turn dial 2 (from the left) ONE click clockwise.","expected":["dial 1 steps 1"]}
+{"utc":"2026-12-18T17:11:59.459243Z","t":172.234,"task":13,"kind":"event","text":"dial 1 steps -1"}
+{"utc":"2026-12-18T17:11:59.459333Z","t":172.234,"task":13,"kind":"result","outcome":"unexpected","seen":"dial 1 steps -1","waitingFor":"dial 1 steps 1"}
+{"utc":"2026-12-18T17:11:59.459348Z","t":172.234,"task":13,"kind":"said","text":"got \u0022dial 1 steps -1\u0022, waiting for \u0022dial 1 steps 1\u0022"}
+{"utc":"2026-12-18T17:12:02.558716Z","t":175.333,"task":13,"kind":"event","text":"dial 1 steps 1"}
+{"utc":"2026-12-18T17:12:02.558748Z","t":175.333,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:02.558760Z","t":175.333,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:02.558975Z","t":175.334,"task":13,"kind":"instruction","text":"Turn dial 2 (from the left) ONE click counterclockwise.","expected":["dial 1 steps -1"]}
+{"utc":"2026-12-18T17:12:04.708830Z","t":177.484,"task":13,"kind":"event","text":"dial 1 steps -1"}
+{"utc":"2026-12-18T17:12:04.708951Z","t":177.484,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:04.708989Z","t":177.484,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:04.709039Z","t":177.484,"task":13,"kind":"instruction","text":"Push and release dial 2 (from the left).","expected":["button 9 down","button 9 up"]}
+{"utc":"2026-12-18T17:12:06.988944Z","t":179.764,"task":13,"kind":"event","text":"button 9 down"}
+{"utc":"2026-12-18T17:12:07.148984Z","t":179.924,"task":13,"kind":"event","text":"button 9 up"}
+{"utc":"2026-12-18T17:12:07.149145Z","t":179.924,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:07.149178Z","t":179.924,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:07.149200Z","t":179.924,"task":13,"kind":"instruction","text":"Turn dial 3 (from the left) ONE click clockwise.","expected":["dial 2 steps 1"]}
+{"utc":"2026-12-18T17:12:15.408766Z","t":188.183,"task":13,"kind":"event","text":"dial 2 steps 1"}
+{"utc":"2026-12-18T17:12:15.408949Z","t":188.184,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:15.408978Z","t":188.184,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:15.409017Z","t":188.184,"task":13,"kind":"instruction","text":"Turn dial 3 (from the left) ONE click counterclockwise.","expected":["dial 2 steps -1"]}
+{"utc":"2026-12-18T17:12:18.608672Z","t":191.383,"task":13,"kind":"event","text":"dial 2 steps -1"}
+{"utc":"2026-12-18T17:12:18.608759Z","t":191.383,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:18.608771Z","t":191.383,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:18.608800Z","t":191.383,"task":13,"kind":"instruction","text":"Push and release dial 3 (from the left).","expected":["button 10 down","button 10 up"]}
+{"utc":"2026-12-18T17:12:19.808719Z","t":192.583,"task":13,"kind":"event","text":"button 10 down"}
+{"utc":"2026-12-18T17:12:19.988889Z","t":192.764,"task":13,"kind":"event","text":"button 10 up"}
+{"utc":"2026-12-18T17:12:19.988929Z","t":192.764,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:19.988940Z","t":192.764,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:19.989118Z","t":192.764,"task":13,"kind":"instruction","text":"Turn dial 4 (from the left) ONE click clockwise.","expected":["dial 3 steps 1"]}
+{"utc":"2026-12-18T17:12:23.108730Z","t":195.883,"task":13,"kind":"event","text":"dial 3 steps 1"}
+{"utc":"2026-12-18T17:12:23.108841Z","t":195.884,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:23.108867Z","t":195.884,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:23.108891Z","t":195.884,"task":13,"kind":"instruction","text":"Turn dial 4 (from the left) ONE click counterclockwise.","expected":["dial 3 steps -1"]}
+{"utc":"2026-12-18T17:12:25.548905Z","t":198.324,"task":13,"kind":"event","text":"button 11 down"}
+{"utc":"2026-12-18T17:12:25.718913Z","t":198.494,"task":13,"kind":"event","text":"button 11 up"}
+{"utc":"2026-12-18T17:12:28.658815Z","t":201.434,"task":13,"kind":"event","text":"dial 3 steps -1"}
+{"utc":"2026-12-18T17:12:28.658869Z","t":201.434,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:28.658888Z","t":201.434,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:28.658914Z","t":201.434,"task":13,"kind":"instruction","text":"Push and release dial 4 (from the left).","expected":["button 11 down","button 11 up"]}
+{"utc":"2026-12-18T17:12:29.988913Z","t":202.764,"task":13,"kind":"event","text":"button 11 down"}
+{"utc":"2026-12-18T17:12:30.158850Z","t":202.934,"task":13,"kind":"event","text":"button 11 up"}
+{"utc":"2026-12-18T17:12:30.158942Z","t":202.934,"task":13,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:12:30.158957Z","t":202.934,"task":13,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:12:30.158974Z","t":202.934,"task":13,"kind":"task-end"}
+{"utc":"2026-12-18T17:12:31.359044Z","t":204.134,"task":14,"kind":"task-start","title":"Dials: full turn, fast turn, turn while pushed"}
+{"utc":"2026-12-18T17:12:32.559943Z","t":205.335,"task":14,"kind":"instruction","text":"Turn dial 1 slowly exactly ONE FULL turn clockwise (watch a mark on it)."}
+{"utc":"2026-12-18T17:12:39.308978Z","t":212.084,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:40.058658Z","t":212.833,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:40.908641Z","t":213.683,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:41.608660Z","t":214.383,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:42.358647Z","t":215.133,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:42.858652Z","t":215.633,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:43.508664Z","t":216.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:44.258678Z","t":217.033,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:45.008577Z","t":217.783,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:45.508586Z","t":218.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:46.158594Z","t":218.933,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:46.658614Z","t":219.433,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:47.258629Z","t":220.033,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:47.858636Z","t":220.633,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:48.508650Z","t":221.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:49.558647Z","t":222.333,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:50.208645Z","t":222.983,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:51.258642Z","t":224.033,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:52.008578Z","t":224.783,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:52.709013Z","t":225.484,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:53.308666Z","t":226.083,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:53.908661Z","t":226.683,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:54.508658Z","t":227.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:55.258638Z","t":228.033,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:55.958677Z","t":228.733,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:56.508670Z","t":229.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:57.158673Z","t":229.933,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:57.808534Z","t":230.583,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:58.508533Z","t":231.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:12:59.458538Z","t":232.233,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:02.145283Z","t":234.92,"task":14,"kind":"instruction-done"}
+{"utc":"2026-12-18T17:13:02.145340Z","t":234.92,"task":14,"kind":"said","text":"30 steps"}
+{"utc":"2026-12-18T17:13:02.145359Z","t":234.92,"task":14,"kind":"result","check":"steps of one full turn","steps":30,"assumed":30}
+{"utc":"2026-12-18T17:13:02.145370Z","t":234.92,"task":14,"kind":"instruction","text":"Spin dial 1 fast clockwise for a moment."}
+{"utc":"2026-12-18T17:13:07.208588Z","t":239.983,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.258571Z","t":240.033,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.309014Z","t":240.084,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.358508Z","t":240.133,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.408568Z","t":240.183,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:07.458559Z","t":240.233,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:07.508566Z","t":240.283,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.558405Z","t":240.333,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.608491Z","t":240.383,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:07.658548Z","t":240.433,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:07.708568Z","t":240.483,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.758566Z","t":240.533,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:07.808583Z","t":240.583,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:08.308566Z","t":241.083,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:08.358571Z","t":241.133,"task":14,"kind":"event","text":"dial 0 steps -2"}
+{"utc":"2026-12-18T17:13:08.408569Z","t":241.183,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:08.458568Z","t":241.233,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:08.508586Z","t":241.283,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:08.608575Z","t":241.383,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:09.008565Z","t":241.783,"task":14,"kind":"event","text":"dial 0 steps -1"}
+{"utc":"2026-12-18T17:13:11.610318Z","t":244.385,"task":14,"kind":"instruction-done"}
+{"utc":"2026-12-18T17:13:11.610382Z","t":244.385,"task":14,"kind":"said","text":"-30 steps"}
+{"utc":"2026-12-18T17:13:11.610392Z","t":244.385,"task":14,"kind":"result","check":"steps of a fast spin","steps":-30}
+{"utc":"2026-12-18T17:13:11.610407Z","t":244.385,"task":14,"kind":"instruction","text":"Hold dial 1 pushed, turn it a few clicks clockwise, release it."}
+{"utc":"2026-12-18T17:13:20.318512Z","t":253.093,"task":14,"kind":"event","text":"button 8 down"}
+{"utc":"2026-12-18T17:13:20.908985Z","t":253.684,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:21.408519Z","t":254.183,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:21.888491Z","t":254.663,"task":14,"kind":"event","text":"button 8 up"}
+{"utc":"2026-12-18T17:13:21.908611Z","t":254.683,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:23.378599Z","t":256.153,"task":14,"kind":"event","text":"button 8 down"}
+{"utc":"2026-12-18T17:13:24.058598Z","t":256.833,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:24.108606Z","t":256.883,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:24.508576Z","t":257.283,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:24.708608Z","t":257.483,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:24.758573Z","t":257.533,"task":14,"kind":"event","text":"dial 0 steps 1"}
+{"utc":"2026-12-18T17:13:25.328601Z","t":258.103,"task":14,"kind":"event","text":"button 8 up"}
+{"utc":"2026-12-18T17:13:27.202123Z","t":259.977,"task":14,"kind":"instruction-done"}
+{"utc":"2026-12-18T17:13:27.202423Z","t":259.977,"task":14,"kind":"said","text":"8 steps"}
+{"utc":"2026-12-18T17:13:27.202434Z","t":259.977,"task":14,"kind":"result","check":"steps while pushed","steps":8}
+{"utc":"2026-12-18T17:13:27.202436Z","t":259.977,"task":14,"kind":"task-end"}
+{"utc":"2026-12-18T17:13:28.402682Z","t":261.177,"task":15,"kind":"task-start","title":"Touch: tap, long press, swipe"}
+{"utc":"2026-12-18T17:13:29.603655Z","t":262.378,"task":15,"kind":"instruction","text":"Tap the touch strip at its LEFT end.","expected":["touch 0 Tap*"]}
+{"utc":"2026-12-18T17:13:36.429780Z","t":269.204,"task":15,"kind":"event","text":"touch 0 Tap 18,32 -\u003E 18,32"}
+{"utc":"2026-12-18T17:13:36.429996Z","t":269.205,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:13:36.430020Z","t":269.205,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:13:36.430039Z","t":269.205,"task":15,"kind":"instruction","text":"Tap the touch strip at its RIGHT end.","expected":["touch 0 Tap*"]}
+{"utc":"2026-12-18T17:13:41.952433Z","t":274.727,"task":15,"kind":"event","text":"touch 0 Tap 795,51 -\u003E 795,51"}
+{"utc":"2026-12-18T17:13:41.952602Z","t":274.727,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:13:41.952616Z","t":274.727,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:13:41.952639Z","t":274.727,"task":15,"kind":"instruction","text":"Tap the touch strip in the middle, at its TOP edge.","expected":["touch 0 Tap*"]}
+{"utc":"2026-12-18T17:13:59.460594Z","t":292.235,"task":15,"kind":"event","text":"touch 0 Tap 397,31 -\u003E 397,31"}
+{"utc":"2026-12-18T17:13:59.460785Z","t":292.235,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:13:59.460796Z","t":292.235,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:13:59.460823Z","t":292.236,"task":15,"kind":"instruction","text":"Tap the touch strip in the middle, at its BOTTOM edge.","expected":["touch 0 Tap*"]}
+{"utc":"2026-12-18T17:14:01.423807Z","t":294.198,"task":15,"kind":"event","text":"touch 0 Tap 402,90 -\u003E 402,90"}
+{"utc":"2026-12-18T17:14:01.423971Z","t":294.199,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:14:01.423982Z","t":294.199,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:14:01.424002Z","t":294.199,"task":15,"kind":"instruction","text":"Touch the middle of the touch strip and hold for two seconds.","expected":["touch 0 LongPress*"]}
+{"utc":"2026-12-18T17:14:05.532616Z","t":298.307,"task":15,"kind":"event","text":"touch 0 LongPress 419,61 -\u003E 419,61"}
+{"utc":"2026-12-18T17:14:05.532806Z","t":298.307,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:14:05.532823Z","t":298.308,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:14:05.532841Z","t":298.308,"task":15,"kind":"instruction","text":"Swipe over the touch strip from left to right.","expected":["touch 0 Flick*"]}
+{"utc":"2026-12-18T17:14:10.483271Z","t":303.258,"task":15,"kind":"event","text":"touch 0 Flick 315,32 -\u003E 420,27"}
+{"utc":"2026-12-18T17:14:10.483475Z","t":303.258,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:14:10.483496Z","t":303.258,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:14:10.483812Z","t":303.258,"task":15,"kind":"instruction","text":"Swipe over the touch strip from right to left.","expected":["touch 0 Flick*"]}
+{"utc":"2026-12-18T17:14:11.792223Z","t":304.567,"task":15,"kind":"event","text":"touch 0 Flick 652,52 -\u003E 572,37"}
+{"utc":"2026-12-18T17:14:11.792304Z","t":304.567,"task":15,"kind":"result","outcome":"ok"}
+{"utc":"2026-12-18T17:14:11.792313Z","t":304.567,"task":15,"kind":"said","text":"ok"}
+{"utc":"2026-12-18T17:14:11.792339Z","t":304.567,"task":15,"kind":"task-end"}
+{"utc":"2026-12-18T17:14:12.992532Z","t":305.767,"task":16,"kind":"task-start","title":"Touch: slow movement"}
+{"utc":"2026-12-18T17:14:14.192786Z","t":306.967,"task":16,"kind":"instruction","text":"Move a finger slowly over the touch strip from left to right for three seconds, then lift it."}
+{"utc":"2026-12-18T17:14:23.002691Z","t":315.777,"task":16,"kind":"instruction-done"}
+{"utc":"2026-12-18T17:14:23.002745Z","t":315.777,"task":16,"kind":"instruction","text":"Put two fingers on the touch strip at once, then lift them."}
+{"utc":"2026-12-18T17:14:26.204784Z","t":318.979,"task":16,"kind":"event","text":"touch 0 LongPress 576,45 -\u003E 576,45"}
+{"utc":"2026-12-18T17:14:28.418002Z","t":321.193,"task":16,"kind":"instruction-done"}
+{"utc":"2026-12-18T17:14:28.418034Z","t":321.193,"task":16,"kind":"task-end"}
+{"utc":"2026-12-18T17:14:29.618343Z","t":322.393,"task":17,"kind":"task-start","title":"Unplug and plug in again"}
+{"utc":"2026-12-18T17:14:30.818993Z","t":323.594,"task":17,"kind":"instruction","text":"Unplug the device, wait three seconds, plug it in again (same port).","expected":["connected False","connected True"]}
+{"utc":"2026-12-18T17:14:35.531136Z","t":328.306,"task":17,"kind":"event","text":"connected False"}
+{"utc":"2026-12-18T17:15:45.160266Z","t":397.935,"task":17,"kind":"result","outcome":"skipped","missing":["connected True"]}
+{"utc":"2026-12-18T17:15:45.160291Z","t":397.935,"task":17,"kind":"said","text":"skipped"}
+{"utc":"2026-12-18T17:15:45.160305Z","t":397.935,"task":17,"kind":"task-end"}
+{"utc":"2026-12-18T17:15:46.360435Z","t":399.135,"task":0,"kind":"closing"}
+{"utc":"2026-12-18T17:16:18.716431Z","t":431.491,"task":0,"kind":"capture-stopped","packets":1335,"lostPackets":0,"failure":""}
+{"utc":"2026-12-18T17:16:18.724170Z","t":431.499,"task":0,"kind":"capture-filtered","packetsRead":1335,"packetsKept":899}
+{"utc":"2026-12-18T17:16:18.724264Z","t":431.499,"task":0,"kind":"end"}
