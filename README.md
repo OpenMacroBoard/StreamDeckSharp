@@ -91,6 +91,8 @@ NuGet: [`StreamDeckSharp`](https://www.nuget.org/packages/StreamDeckSharp/)
 
 Keep in mind that Elgato sometimes releases new revisions of their devices with different PIDs (USB product IDs) which might break compatibility. If you have a device like that, please open an issue on GitHub with the new PID.
 
+Elgato documents the USB HID protocol of the devices in the official [Stream Deck HID API](https://docs.elgato.com/streamdeck/hid/) documentation.
+
 ## Examples
 
 You can find a lot of examples in the [examples](examples) folder.
