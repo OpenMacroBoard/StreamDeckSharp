@@ -105,9 +105,9 @@ public static class StreamDeck
 
         if (options.UseWriteCache)
         {
-            return new CachedHidClient(hidWrapper, hwInfo.Keys, hwInfo.Driver, options.JpegEncoder);
+            return new CachedHidClient(hidWrapper, hwInfo.Layout, hwInfo.Driver, options.JpegEncoder);
         }
 
-        return new BasicHidClient(hidWrapper, hwInfo.Keys, hwInfo.Driver, options.JpegEncoder);
+        return new BasicHidClient(hidWrapper, hwInfo.Layout, hwInfo.Driver, options.JpegEncoder);
     }
 }

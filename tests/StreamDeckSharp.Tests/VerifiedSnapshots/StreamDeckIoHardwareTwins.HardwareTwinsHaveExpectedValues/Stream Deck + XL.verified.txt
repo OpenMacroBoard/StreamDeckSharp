@@ -1,0 +1,935 @@
+﻿{
+  UsbIds: [
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 198
+    }
+  ],
+  DeviceName: Stream Deck + XL,
+  Keys: [
+    {
+      X: 0,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 112,
+      Bottom: 112,
+      Left: 0
+    },
+    {
+      X: 146,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 146,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 258,
+      Bottom: 112,
+      Left: 146
+    },
+    {
+      X: 292,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 292,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 404,
+      Bottom: 112,
+      Left: 292
+    },
+    {
+      X: 438,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 438,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 550,
+      Bottom: 112,
+      Left: 438
+    },
+    {
+      X: 584,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 584,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 696,
+      Bottom: 112,
+      Left: 584
+    },
+    {
+      X: 730,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 730,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 842,
+      Bottom: 112,
+      Left: 730
+    },
+    {
+      X: 876,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 876,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 988,
+      Bottom: 112,
+      Left: 876
+    },
+    {
+      X: 1022,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1022,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 1134,
+      Bottom: 112,
+      Left: 1022
+    },
+    {
+      X: 1168,
+      Y: 0,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1168,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 1280,
+      Bottom: 112,
+      Left: 1168
+    },
+    {
+      X: 0,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 0,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 112,
+      Bottom: 258,
+      Left: 0
+    },
+    {
+      X: 146,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 146,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 258,
+      Bottom: 258,
+      Left: 146
+    },
+    {
+      X: 292,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 292,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 404,
+      Bottom: 258,
+      Left: 292
+    },
+    {
+      X: 438,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 438,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 550,
+      Bottom: 258,
+      Left: 438
+    },
+    {
+      X: 584,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 584,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 696,
+      Bottom: 258,
+      Left: 584
+    },
+    {
+      X: 730,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 730,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 842,
+      Bottom: 258,
+      Left: 730
+    },
+    {
+      X: 876,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 876,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 988,
+      Bottom: 258,
+      Left: 876
+    },
+    {
+      X: 1022,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1022,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 1134,
+      Bottom: 258,
+      Left: 1022
+    },
+    {
+      X: 1168,
+      Y: 146,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1168,
+        Y: 146,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 146,
+      Right: 1280,
+      Bottom: 258,
+      Left: 1168
+    },
+    {
+      X: 0,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 0,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 112,
+      Bottom: 404,
+      Left: 0
+    },
+    {
+      X: 146,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 146,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 258,
+      Bottom: 404,
+      Left: 146
+    },
+    {
+      X: 292,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 292,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 404,
+      Bottom: 404,
+      Left: 292
+    },
+    {
+      X: 438,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 438,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 550,
+      Bottom: 404,
+      Left: 438
+    },
+    {
+      X: 584,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 584,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 696,
+      Bottom: 404,
+      Left: 584
+    },
+    {
+      X: 730,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 730,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 842,
+      Bottom: 404,
+      Left: 730
+    },
+    {
+      X: 876,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 876,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 988,
+      Bottom: 404,
+      Left: 876
+    },
+    {
+      X: 1022,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1022,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 1134,
+      Bottom: 404,
+      Left: 1022
+    },
+    {
+      X: 1168,
+      Y: 292,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1168,
+        Y: 292,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 292,
+      Right: 1280,
+      Bottom: 404,
+      Left: 1168
+    },
+    {
+      X: 0,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 0,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 112,
+      Bottom: 550,
+      Left: 0
+    },
+    {
+      X: 146,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 146,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 258,
+      Bottom: 550,
+      Left: 146
+    },
+    {
+      X: 292,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 292,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 404,
+      Bottom: 550,
+      Left: 292
+    },
+    {
+      X: 438,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 438,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 550,
+      Bottom: 550,
+      Left: 438
+    },
+    {
+      X: 584,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 584,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 696,
+      Bottom: 550,
+      Left: 584
+    },
+    {
+      X: 730,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 730,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 842,
+      Bottom: 550,
+      Left: 730
+    },
+    {
+      X: 876,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 876,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 988,
+      Bottom: 550,
+      Left: 876
+    },
+    {
+      X: 1022,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1022,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 1134,
+      Bottom: 550,
+      Left: 1022
+    },
+    {
+      X: 1168,
+      Y: 438,
+      Width: 112,
+      Height: 112,
+      Location: {
+        X: 1168,
+        Y: 438,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 112,
+        Height: 112,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 438,
+      Right: 1280,
+      Bottom: 550,
+      Left: 1168
+    }
+  ],
+  Driver: {
+    HeaderSize: 8,
+    ReportSize: 1024,
+    ExpectedFeatureReportLength: 32,
+    ExpectedOutputReportLength: 1024,
+    ExpectedInputReportLength: 512,
+    KeyReportOffset: 4,
+    FirmwareVersionFeatureId: 5,
+    SerialNumberFeatureId: 6,
+    FirmwareVersionReportSkip: 6,
+    SerialNumberReportSkip: 2,
+    BytesPerSecondLimit: 1500000.0,
+    KeyImageSize: 112,
+    Rotation: 270,
+    WindowArea: {
+      X: 40,
+      Y: 600,
+      Width: 1200,
+      Height: 100,
+      Location: {
+        X: 40,
+        Y: 600,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 1200,
+        Height: 100,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 600,
+      Right: 1240,
+      Bottom: 700,
+      Left: 40
+    },
+    WindowUpdate: 1,
+    WindowHasTouch: true,
+    FirstSensorIndex: 0,
+    DialAreas: [
+      {
+        X: 90,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 90,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 190,
+        Bottom: 830,
+        Left: 90
+      },
+      {
+        X: 290,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 290,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 390,
+        Bottom: 830,
+        Left: 290
+      },
+      {
+        X: 490,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 490,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 590,
+        Bottom: 830,
+        Left: 490
+      },
+      {
+        X: 690,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 690,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 790,
+        Bottom: 830,
+        Left: 690
+      },
+      {
+        X: 890,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 890,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 990,
+        Bottom: 830,
+        Left: 890
+      },
+      {
+        X: 1090,
+        Y: 730,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 1090,
+          Y: 730,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 730,
+        Right: 1190,
+        Bottom: 830,
+        Left: 1090
+      }
+    ],
+    DialStepsPerTurn: 30
+  }
+}

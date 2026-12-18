@@ -33,32 +33,44 @@
     {
         public HidComDriverStreamDeckJpeg() { }
         public double BytesPerSecondLimit { get; init; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.OmbRectangle> DialAreas { get; init; }
+        public int DialStepsPerTurn { get; init; }
         public int ExpectedFeatureReportLength { get; }
         public int ExpectedInputReportLength { get; }
         public int ExpectedOutputReportLength { get; }
         public byte FirmwareVersionFeatureId { get; }
         public int FirmwareVersionReportSkip { get; }
+        public int FirstSensorIndex { get; init; }
         public int HeaderSize { get; }
         public StreamDeckSharp.Internals.HidComDriver.IKeyIdMapper KeyIdMapper { get; }
         public required int KeyImageSize { get; init; }
         public int KeyReportOffset { get; }
         public int ReportSize { get; }
+        public StreamDeckSharp.Internals.HidComDriver.ImageRotation Rotation { get; init; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.OmbRectangle> SensorAreas { get; init; }
         public byte SerialNumberFeatureId { get; }
         public int SerialNumberReportSkip { get; }
+        public OpenMacroBoard.SDK.OmbRectangle WindowArea { get; init; }
+        public bool WindowHasTouch { get; init; }
+        public StreamDeckSharp.Internals.HidComDriver.WindowUpdateCommand WindowUpdate { get; init; }
+        public OpenMacroBoard.SDK.BoardLayout CreateLayout(OpenMacroBoard.SDK.GridKeyLayout keys) { }
+        public byte[] GenerateDisplayPayload(int extraDisplayId, OpenMacroBoard.SDK.KeyBitmap bitmap, OpenMacroBoard.SDK.IJpegEncoder jpegEncoder) { }
         public byte[] GeneratePayload(OpenMacroBoard.SDK.KeyBitmap keyBitmap, OpenMacroBoard.SDK.IJpegEncoder jpegEncoder) { }
         public byte[] GetBrightnessMessage(byte percent) { }
+        public System.Collections.Generic.IEnumerable<StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage> GetDisplayMessages(int extraDisplayId, System.ReadOnlyMemory<byte> payload, byte[] buffer) { }
         public byte[] GetLogoMessage() { }
         public void PrepareDataForTransmission(byte[] data, int pageNumber, int payloadLength, int keyId, bool isLast) { }
+        public void ReadInputReport(System.ReadOnlySpan<byte> report, StreamDeckSharp.Internals.HidComDriver.IStreamDeckInputReceiver receiver) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
     public sealed class HidComDriverStreamDeckMini : StreamDeckSharp.Internals.HidComDriver.IStreamDeckHidComDriver
     {
         public HidComDriverStreamDeckMini() { }
         public double BytesPerSecondLimit { get; init; }
-        public int ExpectedFeatureReportLength { get; }
-        public int ExpectedInputReportLength { get; }
+        public int ExpectedFeatureReportLength { get; init; }
+        public int ExpectedInputReportLength { get; init; }
         public int ExpectedOutputReportLength { get; }
-        public byte FirmwareVersionFeatureId { get; }
+        public byte FirmwareVersionFeatureId { get; init; }
         public int FirmwareVersionReportSkip { get; }
         public int HeaderSize { get; }
         public StreamDeckSharp.Internals.HidComDriver.IKeyIdMapper KeyIdMapper { get; }
@@ -94,10 +106,22 @@
         int ReportSize { get; }
         byte SerialNumberFeatureId { get; }
         int SerialNumberReportSkip { get; }
+        OpenMacroBoard.SDK.BoardLayout CreateLayout(OpenMacroBoard.SDK.GridKeyLayout keys);
+        byte[] GenerateDisplayPayload(int extraDisplayId, OpenMacroBoard.SDK.KeyBitmap bitmap, OpenMacroBoard.SDK.IJpegEncoder jpegEncoder);
         byte[] GeneratePayload(OpenMacroBoard.SDK.KeyBitmap keyBitmap, OpenMacroBoard.SDK.IJpegEncoder jpegEncoder);
         byte[] GetBrightnessMessage(byte percent);
+        System.Collections.Generic.IEnumerable<StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage> GetDisplayMessages(int extraDisplayId, System.ReadOnlyMemory<byte> payload, byte[] buffer);
         byte[] GetLogoMessage();
         void PrepareDataForTransmission(byte[] data, int pageNumber, int payloadLength, int keyId, bool isLast);
+        void ReadInputReport(System.ReadOnlySpan<byte> report, StreamDeckSharp.Internals.HidComDriver.IStreamDeckInputReceiver receiver);
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
+    public interface IStreamDeckInputReceiver
+    {
+        void OnButtonStates(System.ReadOnlySpan<byte> states);
+        void OnDialButtonStates(System.ReadOnlySpan<byte> states);
+        void OnDialRotation(System.ReadOnlySpan<sbyte> steps);
+        void OnTouch(OpenMacroBoard.SDK.TouchGesture gesture, OpenMacroBoard.SDK.OmbPoint position, OpenMacroBoard.SDK.OmbPoint endPosition);
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
     public class IdentityKeyMapper : StreamDeckSharp.Internals.HidComDriver.IKeyIdMapper
@@ -107,10 +131,36 @@
         public int HardwareKeyIdToExtKeyId(int hardwareKeyId) { }
     }
     [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
+    public enum ImageRotation
+    {
+        None = 0,
+        Rotate90 = 90,
+        Rotate180 = 180,
+        Rotate270 = 270,
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
     public class StreamDeck5HorizontalFlip : StreamDeckSharp.Internals.HidComDriver.IKeyIdMapper
     {
         public StreamDeck5HorizontalFlip() { }
         public int ExtKeyIdToHardwareKeyId(int extKeyId) { }
         public int HardwareKeyIdToExtKeyId(int hardwareKeyId) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
+    public readonly struct StreamDeckHidMessage : System.IEquatable<StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage>
+    {
+        public StreamDeckHidMessage(bool isFeatureReport, byte[] data) { }
+        public byte[] Data { get; }
+        public bool IsFeatureReport { get; }
+        public bool Equals(StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static bool operator !=(StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage left, StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage right) { }
+        public static bool operator ==(StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage left, StreamDeckSharp.Internals.HidComDriver.StreamDeckHidMessage right) { }
+    }
+    [System.Diagnostics.CodeAnalysis.Experimental("OMB0001", Message="Internal API of StreamDeckSharp: not covered by semantic versioning.")]
+    public enum WindowUpdateCommand
+    {
+        FullWindow = 0,
+        PartialWindow = 1,
     }
 }

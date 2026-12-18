@@ -8,6 +8,7 @@ namespace OpenMacroBoard.SDK;
 public class DisconnectReplayAdapter : MacroBoardAdapter
 {
     private readonly Dictionary<int, KeyBitmap> mostRecentKeyBitmaps = [];
+    private readonly Dictionary<int, KeyBitmap> mostRecentDisplayBitmaps = [];
     private byte? mostRecentBrightness = null;
 
     /// <summary>
@@ -33,6 +34,18 @@ public class DisconnectReplayAdapter : MacroBoardAdapter
         base.SetKeyBitmap(keyId, bitmapData);
     }
 
+    /// <inheritdoc/>
+    public override void SetDisplayBitmap(int displayId, KeyBitmap bitmap)
+    {
+        // The displays of keys arrive in SetKeyBitmap.
+        if (displayId >= Keys.Count)
+        {
+            mostRecentDisplayBitmaps[displayId] = bitmap;
+        }
+
+        base.SetDisplayBitmap(displayId, bitmap);
+    }
+
     private void ReplayEventsForConnectionStateChange(object? sender, ConnectionEventArgs e)
     {
         if (e.NewConnectionState)
@@ -47,6 +60,11 @@ public class DisconnectReplayAdapter : MacroBoardAdapter
             foreach (var bmp in mostRecentKeyBitmaps)
             {
                 base.SetKeyBitmap(bmp.Key, bmp.Value);
+            }
+
+            foreach (var bmp in mostRecentDisplayBitmaps)
+            {
+                base.SetDisplayBitmap(bmp.Key, bmp.Value);
             }
         }
     }

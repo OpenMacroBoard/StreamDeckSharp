@@ -30,13 +30,13 @@ internal sealed class ViewerConnection : IDisposable
 
     private readonly WebSocket socket;
     private readonly InMemoryMacroBoard board;
-    private readonly ViewerKeys viewerKeys;
+    private readonly ViewerButtons viewerButtons;
 
-    public ViewerConnection(WebSocket socket, InMemoryMacroBoard board, ViewerKeys viewerKeys)
+    public ViewerConnection(WebSocket socket, InMemoryMacroBoard board, ViewerButtons viewerButtons)
     {
         this.socket = socket;
         this.board = board;
-        this.viewerKeys = viewerKeys;
+        this.viewerButtons = viewerButtons;
     }
 
     /// <summary>
@@ -46,8 +46,9 @@ internal sealed class ViewerConnection : IDisposable
     {
         using var connectionEnd = CancellationTokenSource.CreateLinkedTokenSource(stopping);
 
-        board.KeyBitmapChanged += OnKeyBitmapChanged;
-        board.KeyStateChanged += QueueKeyState;
+        board.DisplayBitmapChanged += OnDisplayBitmapChanged;
+        board.ButtonStateChanged += QueueButtonState;
+        board.DialRotated += QueueDialRotation;
         board.BrightnessChanged += QueueBrightness;
 
         try
@@ -57,13 +58,16 @@ internal sealed class ViewerConnection : IDisposable
             QueueText(boardMessage);
             QueueText(ViewerProtocol.BrightnessMessage(board.Brightness));
 
-            for (var keyId = 0; keyId < board.Keys.Count; keyId++)
+            for (var displayId = 0; displayId < board.Displays.Count; displayId++)
             {
-                MarkKeyChanged(keyId);
+                MarkKeyChanged(displayId);
+            }
 
-                if (board.IsKeyDown(keyId))
+            for (var buttonId = 0; buttonId < board.Buttons.Count; buttonId++)
+            {
+                if (board.IsButtonDown(buttonId))
                 {
-                    QueueText(ViewerProtocol.KeyStateMessage(keyId, isDown: true));
+                    QueueButtonState(board, new ButtonEventArgs(buttonId, isDown: true));
                 }
             }
 
@@ -78,12 +82,13 @@ internal sealed class ViewerConnection : IDisposable
         }
         finally
         {
-            board.KeyBitmapChanged -= OnKeyBitmapChanged;
-            board.KeyStateChanged -= QueueKeyState;
+            board.DisplayBitmapChanged -= OnDisplayBitmapChanged;
+            board.ButtonStateChanged -= QueueButtonState;
+            board.DialRotated -= QueueDialRotation;
             board.BrightnessChanged -= QueueBrightness;
 
-            // A key this viewer still holds must not stay down forever.
-            viewerKeys.ReleaseViewer(viewerId);
+            // A button this viewer still holds must not stay down forever.
+            viewerButtons.ReleaseViewer(viewerId);
         }
     }
 
@@ -108,9 +113,25 @@ internal sealed class ViewerConnection : IDisposable
         }
     }
 
-    private void QueueKeyState(object? sender, KeyEventArgs e)
+    private static bool IsOn(OmbPoint position, OmbSize range)
     {
-        QueueText(ViewerProtocol.KeyStateMessage(e.Key, e.IsDown));
+        return position.X >= 0 && position.Y >= 0 && position.X < range.Width && position.Y < range.Height;
+    }
+
+    private void QueueButtonState(object? sender, ButtonEventArgs e)
+    {
+        // Keys keep their own message.
+        var message = e.Button < board.Keys.Count
+            ? ViewerProtocol.KeyStateMessage(e.Button, e.IsDown)
+            : ViewerProtocol.ButtonStateMessage(e.Button, e.IsDown);
+
+        QueueText(message);
+    }
+
+    private void QueueDialRotation(object? sender, DialEventArgs e)
+    {
+        // Every viewer turns the dial it shows, also the one that caused the rotation.
+        QueueText(ViewerProtocol.DialMessage(e.Dial, e.Steps));
     }
 
     private void QueueBrightness(object? sender, EventArgs e)
@@ -118,9 +139,9 @@ internal sealed class ViewerConnection : IDisposable
         QueueText(ViewerProtocol.BrightnessMessage(board.Brightness));
     }
 
-    private void OnKeyBitmapChanged(object? sender, KeyBitmapChangedEventArgs e)
+    private void OnDisplayBitmapChanged(object? sender, DisplayBitmapChangedEventArgs e)
     {
-        MarkKeyChanged(e.Key);
+        MarkKeyChanged(e.Display);
     }
 
     private void QueueText(byte[] message)
@@ -173,9 +194,49 @@ internal sealed class ViewerConnection : IDisposable
 
             foreach (var keyId in keys)
             {
-                var message = ViewerProtocol.KeyImageMessage(keyId, board.GetKeyBitmap(keyId));
+                var message = ViewerProtocol.KeyImageMessage(keyId, board.GetDisplayBitmap(keyId));
                 await socket.SendAsync(message, WebSocketMessageType.Binary, endOfMessage: true, cancellationToken);
             }
+        }
+    }
+
+    private void HandleMessage(ReadOnlySpan<byte> message)
+    {
+        if (ViewerProtocol.TryReadKeyMessage(message, out var keyId, out var isDown))
+        {
+            if (keyId < board.Keys.Count)
+            {
+                viewerButtons.SetViewerButtonState(viewerId, keyId, isDown);
+            }
+
+            return;
+        }
+
+        if (!ViewerProtocol.TryReadInputMessage(message, out var input))
+        {
+            return;
+        }
+
+        // Parts the board does not have and positions outside of a touch surface are ignored.
+        switch (input.Kind)
+        {
+            case ViewerInputKind.Button:
+                viewerButtons.SetViewerButtonState(viewerId, input.Id, input.IsDown);
+                break;
+
+            case ViewerInputKind.Dial when input.Id >= 0 && input.Id < board.Dials.Count:
+                board.RotateDial(input.Id, Math.Clamp(input.Steps, -1000, 1000));
+                break;
+
+            case ViewerInputKind.Touch when input.Id >= 0 && input.Id < board.TouchSurfaces.Count:
+                var range = board.TouchSurfaces[input.Id].Size;
+
+                if (IsOn(input.Position, range) && IsOn(input.EndPosition, range))
+                {
+                    board.Touch(input.Id, input.Gesture, input.Position, input.EndPosition);
+                }
+
+                break;
         }
     }
 
@@ -208,11 +269,9 @@ internal sealed class ViewerConnection : IDisposable
                 continue;
             }
 
-            if (!isTooLong
-                && result.MessageType == WebSocketMessageType.Text
-                && ViewerProtocol.TryReadKeyMessage(buffer.AsSpan(0, length), out var keyId, out var isDown))
+            if (!isTooLong && result.MessageType == WebSocketMessageType.Text)
             {
-                viewerKeys.SetViewerKeyState(viewerId, keyId, isDown);
+                HandleMessage(buffer.AsSpan(0, length));
             }
 
             length = 0;

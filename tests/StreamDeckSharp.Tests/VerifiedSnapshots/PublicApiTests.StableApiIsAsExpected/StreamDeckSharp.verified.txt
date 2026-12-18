@@ -19,6 +19,10 @@ namespace StreamDeckSharp
         public static StreamDeckSharp.IUsbHidHardware StreamDeck { get; }
         public static StreamDeckSharp.IUsbHidHardware StreamDeckMK2 { get; }
         public static StreamDeckSharp.IUsbHidHardware StreamDeckMini { get; }
+        public static StreamDeckSharp.IUsbHidHardware StreamDeckModule6 { get; }
+        public static StreamDeckSharp.IUsbHidHardware StreamDeckNeo { get; }
+        public static StreamDeckSharp.IUsbHidHardware StreamDeckPlus { get; }
+        public static StreamDeckSharp.IUsbHidHardware StreamDeckPlusXL { get; }
         public static StreamDeckSharp.IUsbHidHardware StreamDeckRev2 { get; }
         public static StreamDeckSharp.IUsbHidHardware StreamDeckXL { get; }
         public static StreamDeckSharp.IUsbHidHardware RegisterNewHardware(StreamDeckSharp.UsbVendorProductPair usbId, string deviceName, OpenMacroBoard.SDK.GridKeyLayout keyLayout, StreamDeckSharp.Internals.HidComDriver.IStreamDeckHidComDriver driver) { }

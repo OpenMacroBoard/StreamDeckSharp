@@ -53,7 +53,9 @@ public static class Hardware
                     BytesPerSecondLimit = 1_500_000,
                     KeyImageSize = 72,
                 },
-                ElgatoUsbId(0x0080)
+                ElgatoUsbId(0x0080),
+                ElgatoUsbId(0x00a5), // MK.2 with scissor keys
+                ElgatoUsbId(0x00b9) // 15-key module
             );
 
         StreamDeckRev2 =
@@ -100,7 +102,96 @@ public static class Hardware
                     KeyImageSize = 80,
                 },
                 ElgatoUsbId(0x0063),
-                ElgatoUsbId(0x0090)
+                ElgatoUsbId(0x0090),
+                ElgatoUsbId(0x00b3) // Discord edition
+            );
+
+        // The 6-key module looks like a Mini to applications, but reports its firmware
+        // version differently and uses longer feature and input reports.
+        StreamDeckModule6 =
+            RegisterNewHardwareInternal(
+                "Stream Deck Module 6",
+                new GridKeyLayout(3, 2, 80, 32),
+                new HidComDriverStreamDeckMini()
+                {
+                    KeyImageSize = 80,
+                    FirmwareVersionFeatureId = 0xA1,
+                    ExpectedFeatureReportLength = 32,
+                    ExpectedInputReportLength = 65,
+                },
+                ElgatoUsbId(0x00b8)
+            );
+
+        // The devices below were implemented from Elgato's HID documentation
+        // (https://docs.elgato.com/streamdeck/hid/) without a device to test with.
+        // Positions and gaps are estimates, and the transfer speed is limited to be safe.
+
+        // .-----------------.
+        // | Stream Deck Neo |
+        // '-----------------'
+
+        // One 480 x 320 panel: two rows of keys, below them the info screen between
+        // the two touch sensors.
+        StreamDeckNeo =
+            RegisterNewHardwareInternal(
+                "Stream Deck Neo",
+                new GridKeyLayout(4, 2, 96, 32),
+                new HidComDriverStreamDeckJpeg()
+                {
+                    BytesPerSecondLimit = 1_500_000,
+                    KeyImageSize = 96,
+                    WindowArea = new OmbRectangle(116, 243, 248, 58),
+                    WindowUpdate = WindowUpdateCommand.FullWindow,
+                    SensorAreas =
+                    [
+                        new OmbRectangle(0, 243, 96, 58),
+                        new OmbRectangle(384, 243, 96, 58),
+                    ],
+                    FirstSensorIndex = 8,
+                },
+                ElgatoUsbId(0x009a)
+            );
+
+        // .---------------.
+        // | Stream Deck + |
+        // '---------------'
+
+        StreamDeckPlus =
+            RegisterNewHardwareInternal(
+                "Stream Deck +",
+                new GridKeyLayout(4, 2, 120, 107),
+                new HidComDriverStreamDeckJpeg()
+                {
+                    BytesPerSecondLimit = 1_500_000,
+                    KeyImageSize = 120,
+                    Rotation = ImageRotation.None,
+                    WindowArea = new OmbRectangle(0, 380, 800, 100),
+                    WindowUpdate = WindowUpdateCommand.PartialWindow,
+                    WindowHasTouch = true,
+                    DialAreas = CreateDialRow(4, 60, 227, 510, 100),
+                },
+                ElgatoUsbId(0x0084)
+            );
+
+        // .------------------.
+        // | Stream Deck + XL |
+        // '------------------'
+
+        StreamDeckPlusXL =
+            RegisterNewHardwareInternal(
+                "Stream Deck + XL",
+                new GridKeyLayout(9, 4, 112, 34),
+                new HidComDriverStreamDeckJpeg()
+                {
+                    BytesPerSecondLimit = 1_500_000,
+                    KeyImageSize = 112,
+                    Rotation = ImageRotation.Rotate270,
+                    WindowArea = new OmbRectangle(40, 600, 1200, 100),
+                    WindowUpdate = WindowUpdateCommand.PartialWindow,
+                    WindowHasTouch = true,
+                    DialAreas = CreateDialRow(6, 140, 200, 730, 100),
+                },
+                ElgatoUsbId(0x00c6)
             );
     }
 
@@ -128,6 +219,26 @@ public static class Hardware
     /// Details about the Stream Deck Mini
     /// </summary>
     public static IUsbHidHardware StreamDeckMini { get; }
+
+    /// <summary>
+    /// Details about the Stream Deck Module 6 (the 6-key module)
+    /// </summary>
+    public static IUsbHidHardware StreamDeckModule6 { get; }
+
+    /// <summary>
+    /// Details about the Stream Deck Neo: keys, an info screen and two touch sensors.
+    /// </summary>
+    public static IUsbHidHardware StreamDeckNeo { get; }
+
+    /// <summary>
+    /// Details about the Stream Deck +: keys, a touch strip and four dials.
+    /// </summary>
+    public static IUsbHidHardware StreamDeckPlus { get; }
+
+    /// <summary>
+    /// Details about the Stream Deck + XL: keys, a touch strip and six dials.
+    /// </summary>
+    public static IUsbHidHardware StreamDeckPlusXL { get; }
 
     /// <summary>
     /// This method registers a new (currently unknown to this library) hardware driver.
@@ -203,5 +314,20 @@ public static class Hardware
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// A row of dials: the centers are <paramref name="distance"/> apart, starting at <paramref name="firstCenterX"/>.
+    /// </summary>
+    private static OmbRectangle[] CreateDialRow(int count, int firstCenterX, int distance, int top, int size)
+    {
+        var dials = new OmbRectangle[count];
+
+        for (var i = 0; i < count; i++)
+        {
+            dials[i] = new OmbRectangle(firstCenterX + (i * distance) - (size / 2), top, size, size);
+        }
+
+        return dials;
     }
 }

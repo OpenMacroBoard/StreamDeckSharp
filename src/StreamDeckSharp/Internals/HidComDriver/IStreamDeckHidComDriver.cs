@@ -1,4 +1,6 @@
 using OpenMacroBoard.SDK;
+using System;
+using System.Collections.Generic;
 
 namespace StreamDeckSharp.Internals.HidComDriver;
 
@@ -139,4 +141,65 @@ public interface IStreamDeckHidComDriver
     /// Generates a message to show the vendor logo.
     /// </summary>
     byte[] GetLogoMessage();
+
+    /// <summary>
+    /// Creates the description of everything the device has. The default is a device that only has keys.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The displays and buttons that are not keys have to be in the order this driver uses for
+    /// <see cref="GenerateDisplayPayload"/> and <see cref="IStreamDeckInputReceiver.OnButtonStates"/>,
+    /// and every dial needs a push button if the device reports one.
+    /// </para>
+    /// </remarks>
+    /// <param name="keys">The keys of the device.</param>
+    BoardLayout CreateLayout(GridKeyLayout keys)
+    {
+        return BoardLayout.FromKeys(keys);
+    }
+
+    /// <summary>
+    /// Reads an input report and tells the <paramref name="receiver"/> what it contains.
+    /// The default reads the key states at <see cref="KeyReportOffset"/>.
+    /// </summary>
+    /// <param name="report">The input report, starting with the report ID.</param>
+    /// <param name="receiver">Receives the content of the report.</param>
+    void ReadInputReport(ReadOnlySpan<byte> report, IStreamDeckInputReceiver receiver)
+    {
+        ArgumentNullException.ThrowIfNull(receiver);
+
+        if (report.Length > KeyReportOffset)
+        {
+            receiver.OnButtonStates(report[KeyReportOffset..]);
+        }
+    }
+
+    /// <summary>
+    /// Generate the payload for a display that is not the display of a key.
+    /// </summary>
+    /// <param name="extraDisplayId">The index of the display, counted from the first display after the keys.</param>
+    /// <param name="bitmap">The bitmap, in any size and not rotated.</param>
+    /// <param name="jpegEncoder">The encoder to use if the device expects JPEG images.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The device has no such display.</exception>
+    byte[] GenerateDisplayPayload(int extraDisplayId, KeyBitmap bitmap, IJpegEncoder jpegEncoder)
+    {
+        throw new ArgumentOutOfRangeException(nameof(extraDisplayId));
+    }
+
+    /// <summary>
+    /// Creates the messages that send a payload of <see cref="GenerateDisplayPayload"/> to the device.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The messages may all use <paramref name="buffer"/>: each one is sent before the next one is requested.
+    /// </para>
+    /// </remarks>
+    /// <param name="extraDisplayId">The index of the display, counted from the first display after the keys.</param>
+    /// <param name="payload">The payload.</param>
+    /// <param name="buffer">A buffer in the size of an output report that can be used for the messages.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The device has no such display.</exception>
+    IEnumerable<StreamDeckHidMessage> GetDisplayMessages(int extraDisplayId, ReadOnlyMemory<byte> payload, byte[] buffer)
+    {
+        throw new ArgumentOutOfRangeException(nameof(extraDisplayId));
+    }
 }

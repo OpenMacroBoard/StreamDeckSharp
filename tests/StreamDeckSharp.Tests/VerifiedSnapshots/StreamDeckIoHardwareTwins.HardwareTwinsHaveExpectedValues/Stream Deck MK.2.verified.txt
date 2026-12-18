@@ -3,6 +3,14 @@
     {
       UsbVendorId: 4057,
       UsbProductId: 128
+    },
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 165
+    },
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 185
     }
   ],
   DeviceName: Stream Deck MK.2,
@@ -335,6 +343,32 @@
     FirmwareVersionReportSkip: 6,
     SerialNumberReportSkip: 2,
     BytesPerSecondLimit: 1500000.0,
-    KeyImageSize: 72
+    KeyImageSize: 72,
+    Rotation: 180,
+    WindowArea: {
+      X: 0,
+      Y: 0,
+      Width: 0,
+      Height: 0,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 0,
+        Height: 0,
+        IsEmpty: true
+      },
+      IsEmpty: true,
+      Top: 0,
+      Right: 0,
+      Bottom: 0,
+      Left: 0
+    },
+    WindowUpdate: 0,
+    WindowHasTouch: false,
+    FirstSensorIndex: 0,
+    DialStepsPerTurn: 30
   }
 }

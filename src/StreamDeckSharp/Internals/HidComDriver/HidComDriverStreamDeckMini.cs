@@ -17,19 +17,19 @@ public sealed class HidComDriverStreamDeckMini
     public int ReportSize => 1024;
 
     /// <inheritdoc/>
-    public int ExpectedFeatureReportLength => 17;
+    public int ExpectedFeatureReportLength { get; init; } = 17;
 
     /// <inheritdoc/>
     public int ExpectedOutputReportLength => 1024;
 
     /// <inheritdoc/>
-    public int ExpectedInputReportLength => 17;
+    public int ExpectedInputReportLength { get; init; } = 17;
 
     /// <inheritdoc/>
     public int KeyReportOffset => 1;
 
     /// <inheritdoc/>
-    public byte FirmwareVersionFeatureId => 4;
+    public byte FirmwareVersionFeatureId { get; init; } = 4;
 
     /// <inheritdoc/>
     public byte SerialNumberFeatureId => 3;

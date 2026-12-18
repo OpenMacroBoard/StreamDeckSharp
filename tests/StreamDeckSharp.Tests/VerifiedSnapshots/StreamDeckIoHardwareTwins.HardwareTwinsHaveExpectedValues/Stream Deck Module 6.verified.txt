@@ -1,0 +1,151 @@
+﻿{
+  UsbIds: [
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 184
+    }
+  ],
+  DeviceName: Stream Deck Module 6,
+  Keys: [
+    {
+      X: 0,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 80,
+      Bottom: 80,
+      Left: 0
+    },
+    {
+      X: 112,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 112,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 192,
+      Bottom: 80,
+      Left: 112
+    },
+    {
+      X: 224,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 224,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 304,
+      Bottom: 80,
+      Left: 224
+    },
+    {
+      X: 0,
+      Y: 112,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 0,
+        Y: 112,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 112,
+      Right: 80,
+      Bottom: 192,
+      Left: 0
+    },
+    {
+      X: 112,
+      Y: 112,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 112,
+        Y: 112,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 112,
+      Right: 192,
+      Bottom: 192,
+      Left: 112
+    },
+    {
+      X: 224,
+      Y: 112,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 224,
+        Y: 112,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 112,
+      Right: 304,
+      Bottom: 192,
+      Left: 224
+    }
+  ],
+  Driver: {
+    HeaderSize: 16,
+    ReportSize: 1024,
+    ExpectedFeatureReportLength: 32,
+    ExpectedOutputReportLength: 1024,
+    ExpectedInputReportLength: 65,
+    KeyReportOffset: 1,
+    FirmwareVersionFeatureId: 161,
+    SerialNumberFeatureId: 3,
+    FirmwareVersionReportSkip: 5,
+    SerialNumberReportSkip: 5,
+    BytesPerSecondLimit: Infinity,
+    KeyImageSize: 80
+  }
+}

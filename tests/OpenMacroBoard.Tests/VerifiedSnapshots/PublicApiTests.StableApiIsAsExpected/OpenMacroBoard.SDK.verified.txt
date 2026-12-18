@@ -1,5 +1,37 @@
 ﻿namespace OpenMacroBoard.SDK
 {
+    public sealed class BoardLayout
+    {
+        public OpenMacroBoard.SDK.OmbRectangle Area { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.ButtonInfo> Buttons { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DialInfo> Dials { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DisplayInfo> Displays { get; }
+        public OpenMacroBoard.SDK.IKeyLayout Keys { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.TouchSurfaceInfo> TouchSurfaces { get; }
+        public static OpenMacroBoard.SDK.BoardLayout FromKeys(OpenMacroBoard.SDK.IKeyLayout keys) { }
+    }
+    public sealed class BoardLayoutBuilder
+    {
+        public BoardLayoutBuilder(OpenMacroBoard.SDK.IKeyLayout keys) { }
+        public OpenMacroBoard.SDK.ButtonInfo AddButton(OpenMacroBoard.SDK.OmbRectangle area, OpenMacroBoard.SDK.DisplayInfo? display = null) { }
+        public OpenMacroBoard.SDK.DialInfo AddDial(OpenMacroBoard.SDK.OmbRectangle area, int stepsPerTurn, OpenMacroBoard.SDK.ButtonInfo? button = null) { }
+        public OpenMacroBoard.SDK.DisplayInfo AddDisplay(OpenMacroBoard.SDK.OmbRectangle area) { }
+        public OpenMacroBoard.SDK.DisplayInfo AddDisplay(OpenMacroBoard.SDK.OmbRectangle area, OpenMacroBoard.SDK.OmbSize size) { }
+        public OpenMacroBoard.SDK.TouchSurfaceInfo AddTouchSurface(OpenMacroBoard.SDK.OmbRectangle area, OpenMacroBoard.SDK.OmbSize size, OpenMacroBoard.SDK.DisplayInfo? display = null) { }
+        public OpenMacroBoard.SDK.BoardLayout Build() { }
+    }
+    public class ButtonEventArgs : System.EventArgs
+    {
+        public ButtonEventArgs(int button, bool isDown) { }
+        public int Button { get; }
+        public bool IsDown { get; }
+    }
+    public sealed class ButtonInfo
+    {
+        public OpenMacroBoard.SDK.OmbRectangle Area { get; }
+        public OpenMacroBoard.SDK.DisplayInfo? Display { get; }
+        public int Id { get; }
+    }
     public class ButtonPressEffectAdapter : OpenMacroBoard.SDK.MacroBoardAdapter
     {
         public ButtonPressEffectAdapter(OpenMacroBoard.SDK.IMacroBoard macroBoard) { }
@@ -51,11 +83,37 @@
         public OpenMacroBoard.SDK.IDeviceReference DeviceReference { get; }
         public bool NewDevice { get; }
     }
+    public class DialEventArgs : System.EventArgs
+    {
+        public DialEventArgs(int dial, int steps, int stepsPerTurn) { }
+        public int Dial { get; }
+        public int Steps { get; }
+        public double Turns { get; }
+    }
+    public sealed class DialInfo
+    {
+        public OpenMacroBoard.SDK.OmbRectangle Area { get; }
+        public OpenMacroBoard.SDK.ButtonInfo? Button { get; }
+        public int Id { get; }
+        public int StepsPerTurn { get; }
+    }
     public class DisconnectReplayAdapter : OpenMacroBoard.SDK.MacroBoardAdapter
     {
         public DisconnectReplayAdapter(OpenMacroBoard.SDK.IMacroBoard macroBoard) { }
         public override void SetBrightness(byte percent) { }
+        public override void SetDisplayBitmap(int displayId, OpenMacroBoard.SDK.KeyBitmap bitmap) { }
         public override void SetKeyBitmap(int keyId, OpenMacroBoard.SDK.KeyBitmap bitmapData) { }
+    }
+    public class DisplayBitmapChangedEventArgs : System.EventArgs
+    {
+        public DisplayBitmapChangedEventArgs(int display) { }
+        public int Display { get; }
+    }
+    public sealed class DisplayInfo
+    {
+        public OpenMacroBoard.SDK.OmbRectangle Area { get; }
+        public int Id { get; }
+        public OpenMacroBoard.SDK.OmbSize Size { get; }
     }
     public static class DrawFullScreenExtensions
     {
@@ -117,13 +175,21 @@
     }
     public interface IMacroBoard : System.IDisposable
     {
+        System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.ButtonInfo> Buttons { get; }
+        System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DialInfo> Dials { get; }
+        System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DisplayInfo> Displays { get; }
         bool IsConnected { get; }
         OpenMacroBoard.SDK.IKeyLayout Keys { get; }
+        System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.TouchSurfaceInfo> TouchSurfaces { get; }
+        event System.EventHandler<OpenMacroBoard.SDK.ButtonEventArgs> ButtonStateChanged;
         event System.EventHandler<OpenMacroBoard.SDK.ConnectionEventArgs> ConnectionStateChanged;
+        event System.EventHandler<OpenMacroBoard.SDK.DialEventArgs> DialRotated;
         event System.EventHandler<OpenMacroBoard.SDK.KeyEventArgs> KeyStateChanged;
+        event System.EventHandler<OpenMacroBoard.SDK.TouchEventArgs> Touched;
         string GetFirmwareVersion();
         string GetSerialNumber();
         void SetBrightness(byte percent);
+        void SetDisplayBitmap(int displayId, OpenMacroBoard.SDK.KeyBitmap bitmap);
         void SetKeyBitmap(int keyId, OpenMacroBoard.SDK.KeyBitmap bitmapData);
         void ShowLogo();
     }
@@ -135,27 +201,43 @@
     }
     public sealed class InMemoryMacroBoard : OpenMacroBoard.SDK.IMacroBoard, System.IDisposable
     {
+        public InMemoryMacroBoard(OpenMacroBoard.SDK.BoardLayout layout) { }
         public InMemoryMacroBoard(OpenMacroBoard.SDK.IKeyLayout keys) { }
         public byte Brightness { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.ButtonInfo> Buttons { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DialInfo> Dials { get; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DisplayInfo> Displays { get; }
         public string FirmwareVersion { get; init; }
         public bool IsConnected { get; set; }
         public bool IsDisposed { get; }
         public bool IsLogoShown { get; }
         public OpenMacroBoard.SDK.IKeyLayout Keys { get; }
         public string SerialNumber { get; init; }
+        public System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.TouchSurfaceInfo> TouchSurfaces { get; }
         public event System.EventHandler? BrightnessChanged;
+        public event System.EventHandler<OpenMacroBoard.SDK.ButtonEventArgs>? ButtonStateChanged;
         public event System.EventHandler<OpenMacroBoard.SDK.ConnectionEventArgs>? ConnectionStateChanged;
+        public event System.EventHandler<OpenMacroBoard.SDK.DialEventArgs>? DialRotated;
+        public event System.EventHandler<OpenMacroBoard.SDK.DisplayBitmapChangedEventArgs>? DisplayBitmapChanged;
         public event System.EventHandler<OpenMacroBoard.SDK.KeyBitmapChangedEventArgs>? KeyBitmapChanged;
         public event System.EventHandler<OpenMacroBoard.SDK.KeyEventArgs>? KeyStateChanged;
+        public event System.EventHandler<OpenMacroBoard.SDK.TouchEventArgs>? Touched;
         public void Dispose() { }
+        public OpenMacroBoard.SDK.KeyBitmap GetDisplayBitmap(int displayId) { }
         public string GetFirmwareVersion() { }
         public OpenMacroBoard.SDK.KeyBitmap GetKeyBitmap(int keyId) { }
         public string GetSerialNumber() { }
+        public bool IsButtonDown(int buttonId) { }
         public bool IsKeyDown(int keyId) { }
+        public void RotateDial(int dialId, int steps) { }
         public void SetBrightness(byte percent) { }
+        public void SetButtonState(int buttonId, bool isDown) { }
+        public void SetDisplayBitmap(int displayId, OpenMacroBoard.SDK.KeyBitmap bitmap) { }
         public void SetKeyBitmap(int keyId, OpenMacroBoard.SDK.KeyBitmap bitmapData) { }
         public void SetKeyState(int keyId, bool isDown) { }
         public void ShowLogo() { }
+        public void Touch(int touchSurfaceId, OpenMacroBoard.SDK.TouchGesture gesture, OpenMacroBoard.SDK.OmbPoint position) { }
+        public void Touch(int touchSurfaceId, OpenMacroBoard.SDK.TouchGesture gesture, OpenMacroBoard.SDK.OmbPoint position, OpenMacroBoard.SDK.OmbPoint endPosition) { }
     }
     public sealed class KeyBitmap : OpenMacroBoard.SDK.IKeyBitmapDataAccess
     {
@@ -205,18 +287,29 @@
     {
         protected MacroBoardAdapter(OpenMacroBoard.SDK.IMacroBoard macroBoard) { }
         protected MacroBoardAdapter(OpenMacroBoard.SDK.IMacroBoard macroBoard, bool leaveOpen) { }
+        public virtual System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.ButtonInfo> Buttons { get; }
+        public virtual System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DialInfo> Dials { get; }
+        public virtual System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.DisplayInfo> Displays { get; }
         public virtual bool IsConnected { get; }
         public virtual OpenMacroBoard.SDK.IKeyLayout Keys { get; }
+        public virtual System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.TouchSurfaceInfo> TouchSurfaces { get; }
+        public event System.EventHandler<OpenMacroBoard.SDK.ButtonEventArgs>? ButtonStateChanged;
         public event System.EventHandler<OpenMacroBoard.SDK.ConnectionEventArgs>? ConnectionStateChanged;
+        public event System.EventHandler<OpenMacroBoard.SDK.DialEventArgs>? DialRotated;
         public event System.EventHandler<OpenMacroBoard.SDK.KeyEventArgs>? KeyStateChanged;
+        public event System.EventHandler<OpenMacroBoard.SDK.TouchEventArgs>? Touched;
         public void Dispose() { }
         protected virtual void Dispose(bool disposing) { }
         protected override void Finalize() { }
         public string GetFirmwareVersion() { }
         public string GetSerialNumber() { }
+        protected virtual void OnButtonStateChanged(object? sender, OpenMacroBoard.SDK.ButtonEventArgs e) { }
         protected virtual void OnConnectionStateChanged(object? sender, OpenMacroBoard.SDK.ConnectionEventArgs e) { }
+        protected virtual void OnDialRotated(object? sender, OpenMacroBoard.SDK.DialEventArgs e) { }
         protected virtual void OnKeyStateChanged(object? sender, OpenMacroBoard.SDK.KeyEventArgs e) { }
+        protected virtual void OnTouched(object? sender, OpenMacroBoard.SDK.TouchEventArgs e) { }
         public virtual void SetBrightness(byte percent) { }
+        public virtual void SetDisplayBitmap(int displayId, OpenMacroBoard.SDK.KeyBitmap bitmap) { }
         public virtual void SetKeyBitmap(int keyId, OpenMacroBoard.SDK.KeyBitmap bitmapData) { }
         public virtual void ShowLogo() { }
     }
@@ -475,6 +568,28 @@
         public static void ClearKey(this OpenMacroBoard.SDK.IMacroBoard board, int keyId) { }
         public static void ClearKeys(this OpenMacroBoard.SDK.IMacroBoard board) { }
         public static void SetKeyBitmap(this OpenMacroBoard.SDK.IMacroBoard board, OpenMacroBoard.SDK.KeyBitmap bitmap) { }
+    }
+    public class TouchEventArgs : System.EventArgs
+    {
+        public TouchEventArgs(int touchSurface, OpenMacroBoard.SDK.TouchGesture gesture, OpenMacroBoard.SDK.OmbPoint position) { }
+        public TouchEventArgs(int touchSurface, OpenMacroBoard.SDK.TouchGesture gesture, OpenMacroBoard.SDK.OmbPoint position, OpenMacroBoard.SDK.OmbPoint endPosition) { }
+        public OpenMacroBoard.SDK.OmbPoint EndPosition { get; }
+        public OpenMacroBoard.SDK.TouchGesture Gesture { get; }
+        public OpenMacroBoard.SDK.OmbPoint Position { get; }
+        public int TouchSurface { get; }
+    }
+    public enum TouchGesture
+    {
+        Tap = 0,
+        LongPress = 1,
+        Flick = 2,
+    }
+    public sealed class TouchSurfaceInfo
+    {
+        public OpenMacroBoard.SDK.OmbRectangle Area { get; }
+        public OpenMacroBoard.SDK.DisplayInfo? Display { get; }
+        public int Id { get; }
+        public OpenMacroBoard.SDK.OmbSize Size { get; }
     }
 }
 namespace OpenMacroBoard.SDK.Helper

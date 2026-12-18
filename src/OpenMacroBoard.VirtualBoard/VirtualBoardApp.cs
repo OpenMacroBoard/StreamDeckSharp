@@ -53,8 +53,7 @@ internal sealed class VirtualBoardApp : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        var keyLayout = new GridKeyLayout(settings.KeysX, settings.KeysY, settings.KeySize, settings.KeyGap);
-        var board = new InMemoryMacroBoard(keyLayout);
+        var board = new InMemoryMacroBoard(settings.CreateLayout());
 
         var boardHost = new SocketIOMacroBoardHost(
             new DecoratedVirtualBoard(board),
@@ -105,7 +104,7 @@ internal sealed class VirtualBoardApp : IAsyncDisposable
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(settings.BindAddress, settings.WebPort));
 
         var web = builder.Build();
-        var viewerKeys = new ViewerKeys(board);
+        var viewerButtons = new ViewerButtons(board);
 
         web.Use(RequestGuard.RejectForeignRequestsAsync);
         web.UseWebSockets();
@@ -123,9 +122,9 @@ internal sealed class VirtualBoardApp : IAsyncDisposable
             }
 
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
-            using var viewer = new ViewerConnection(socket, board, viewerKeys);
+            using var viewer = new ViewerConnection(socket, board, viewerButtons);
 
-            var boardMessage = ViewerProtocol.BoardMessage(settings, boardEndpoint, board.Brightness);
+            var boardMessage = ViewerProtocol.BoardMessage(settings, board, boardEndpoint);
             await viewer.RunAsync(boardMessage, lifetime.ApplicationStopping);
         });
 

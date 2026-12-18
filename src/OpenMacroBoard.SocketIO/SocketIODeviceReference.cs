@@ -10,7 +10,8 @@ namespace OpenMacroBoard.SocketIO;
 /// </summary>
 public sealed class SocketIODeviceReference : IDeviceReference, IEquatable<SocketIODeviceReference>
 {
-    private readonly GridKeyLayout keyLayout;
+    private readonly BoardLayout layout;
+    private readonly bool hostKnowsExtraControls;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SocketIODeviceReference"/> class.
@@ -28,14 +29,25 @@ public sealed class SocketIODeviceReference : IDeviceReference, IEquatable<Socke
         IPEndPoint ipEndPoint,
         GridKeyLayout keyLayout
     )
+        : this(deviceName, ipEndPoint, BoardLayout.FromKeys(keyLayout ?? throw new ArgumentNullException(nameof(keyLayout))), false)
+    {
+    }
+
+    internal SocketIODeviceReference(
+        string deviceName,
+        IPEndPoint ipEndPoint,
+        BoardLayout layout,
+        bool hostKnowsExtraControls
+    )
     {
         ArgumentNullException.ThrowIfNull(deviceName);
         ArgumentNullException.ThrowIfNull(ipEndPoint);
-        ArgumentNullException.ThrowIfNull(keyLayout);
+        ArgumentNullException.ThrowIfNull(layout);
 
         DeviceName = deviceName;
         IPEndPoint = ipEndPoint;
-        this.keyLayout = keyLayout;
+        this.layout = layout;
+        this.hostKnowsExtraControls = hostKnowsExtraControls;
     }
 
     /// <inheritdoc />
@@ -47,7 +59,7 @@ public sealed class SocketIODeviceReference : IDeviceReference, IEquatable<Socke
     public IPEndPoint IPEndPoint { get; }
 
     /// <inheritdoc />
-    public IKeyLayout Keys => keyLayout;
+    public IKeyLayout Keys => layout.Keys;
 
     /// <inheritdoc />
     public override bool Equals(object? obj)
@@ -75,6 +87,6 @@ public sealed class SocketIODeviceReference : IDeviceReference, IEquatable<Socke
     /// <inheritdoc />
     public IMacroBoard Open()
     {
-        return new SocketIOMacroBoardClient(IPEndPoint, keyLayout);
+        return new SocketIOMacroBoardClient(IPEndPoint, layout, hostKnowsExtraControls);
     }
 }

@@ -7,6 +7,7 @@ using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.WebSockets;
@@ -253,6 +254,274 @@ public class VirtualBoardTests
         settings.ShowBoardEndpoint.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task BoardDescriptionListsDialsTouchStripAndTheirLinks()
+    {
+        await using var app = await StartBoardWithControlsAsync("Test Board");
+        using var viewer = await Viewer.ConnectAsync(app);
+
+        var root = (await viewer.ReceiveAsync()).Json.RootElement;
+
+        // The keys are described by counts and sizes, the lists hold what is no key.
+        var display = root.GetProperty("displays").EnumerateArray().Should().ContainSingle().Subject;
+        display.GetProperty("id").GetInt32().Should().Be(6);
+        display.GetProperty("pixelWidth").GetInt32().Should().Be(56);
+        display.GetProperty("pixelHeight").GetInt32().Should().Be(10);
+
+        var buttons = root.GetProperty("buttons").EnumerateArray().ToList();
+        buttons.Select(b => b.GetProperty("id").GetInt32()).Should().Equal(6, 7);
+
+        var dials = root.GetProperty("dials").EnumerateArray().ToList();
+        dials.Select(d => d.GetProperty("id").GetInt32()).Should().Equal(0, 1);
+        dials.Select(d => d.GetProperty("button").GetInt32()).Should().Equal(6, 7);
+        dials.Select(d => d.GetProperty("stepsPerTurn").GetInt32()).Should().Equal(30, 30);
+
+        var touchSurface = root.GetProperty("touchSurfaces").EnumerateArray().Should().ContainSingle().Subject;
+        touchSurface.GetProperty("id").GetInt32().Should().Be(0);
+        touchSurface.GetProperty("display").GetInt32().Should().Be(6);
+        touchSurface.GetProperty("rangeX").GetInt32().Should().Be(56);
+        touchSurface.GetProperty("rangeY").GetInt32().Should().Be(10);
+    }
+
+    [Fact]
+    public async Task BoardWithoutExtrasDescribesNone()
+    {
+        await using var app = await StartBoardAsync();
+        using var viewer = await Viewer.ConnectAsync(app);
+
+        var root = (await viewer.ReceiveAsync()).Json.RootElement;
+
+        root.GetProperty("displays").GetArrayLength().Should().Be(0);
+        root.GetProperty("buttons").GetArrayLength().Should().Be(0);
+        root.GetProperty("dials").GetArrayLength().Should().Be(0);
+        root.GetProperty("touchSurfaces").GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ApplicationThatFindsTheBoardSeesItsDialsAndTouchStrip()
+    {
+        var name = "Controls " + Guid.NewGuid();
+        await using var app = await StartBoardWithControlsAsync(name);
+        using var board = OpenThroughDiscovery(name);
+
+        board.Keys.Count.Should().Be(6);
+        board.Displays.Should().HaveCount(7);
+        board.Displays[6].Area.Should().Be(app.Board.Displays[6].Area);
+        board.Displays[6].Size.Should().Be(new OmbSize(56, 10));
+        board.Buttons.Should().HaveCount(8);
+        board.Buttons[7].Display.Should().BeNull();
+        board.Dials.Should().HaveCount(2);
+        board.Dials[1].Button.Id.Should().Be(7);
+        board.Dials[1].StepsPerTurn.Should().Be(30);
+        board.Dials[1].Area.Should().Be(app.Board.Dials[1].Area);
+        board.TouchSurfaces.Should().ContainSingle();
+        board.TouchSurfaces[0].Display.Id.Should().Be(6);
+        board.TouchSurfaces[0].Size.Should().Be(new OmbSize(56, 10));
+    }
+
+    [Fact]
+    public async Task ImageForTheTouchStripReachesTheViewer()
+    {
+        var name = "Controls " + Guid.NewGuid();
+        await using var app = await StartBoardWithControlsAsync(name);
+        using var viewer = await Viewer.ConnectAsync(app);
+        using var board = OpenThroughDiscovery(name);
+
+        board.SetDisplayBitmap(6, KeyBitmap.Create.FromRgb(10, 200, 30));
+
+        var image = await viewer.ReceiveUntilAsync(m => m.Json is null && m.KeyId == 6 && m.Rgba[1] == 200);
+
+        // The image arrives in the size it was set with; the page scales it to the display.
+        image.Rgba.AsSpan(0, 4).ToArray().Should().Equal(10, 200, 30, 255);
+        image.Rgba.Should().HaveCount(image.Width * image.Height * 4);
+        app.Board.GetDisplayBitmap(6).Width.Should().Be(image.Width);
+    }
+
+    [Fact]
+    public async Task DialsButtonsAndTouchesOfAViewerReachTheApplicationAndOtherViewers()
+    {
+        var name = "Controls " + Guid.NewGuid();
+        await using var app = await StartBoardWithControlsAsync(name);
+        using var user = await Viewer.ConnectAsync(app);
+        using var watcher = await Viewer.ConnectAsync(app);
+        using var board = OpenThroughDiscovery(name);
+
+        var events = new BlockingCollection<string>();
+        board.KeyStateChanged += (_, e) => events.Add($"key {e.Key} {e.IsDown}");
+        board.ButtonStateChanged += (_, e) => events.Add($"button {e.Button} {e.IsDown}");
+        board.DialRotated += (_, e) => events.Add($"dial {e.Dial} {e.Steps} {e.Turns:0.00}");
+
+        board.Touched += (_, e) => events.Add(
+            $"touch {e.TouchSurface} {e.Gesture} {e.Position.X},{e.Position.Y} {e.EndPosition.X},{e.EndPosition.Y}"
+        );
+
+        board.SetBrightness(37);
+        await user.ReceiveUntilAsync(IsBrightness37);
+        await watcher.ReceiveUntilAsync(IsBrightness37);
+
+        await user.SendAsync("""{"type":"dial","dial":1,"steps":-3}""");
+        Take(events).Should().Be("dial 1 -3 -0.10");
+
+        var seenDial = await watcher.ReceiveUntilAsync(m => IsOfType(m, "dial"));
+        seenDial.Json.RootElement.GetProperty("dial").GetInt32().Should().Be(1);
+        seenDial.Json.RootElement.GetProperty("steps").GetInt32().Should().Be(-3);
+
+        // The button of the second dial: a button, but no key.
+        await user.SendAsync("""{"type":"button","button":7,"down":true}""");
+        Take(events).Should().Be("button 7 True");
+
+        var seenButton = await watcher.ReceiveUntilAsync(m => IsOfType(m, "buttonState"));
+        seenButton.Json.RootElement.GetProperty("button").GetInt32().Should().Be(7);
+        seenButton.Json.RootElement.GetProperty("down").GetBoolean().Should().BeTrue();
+
+        await user.SendAsync("""{"type":"button","button":7,"down":false}""");
+        Take(events).Should().Be("button 7 False");
+
+        await user.SendAsync("""{"type":"touch","surface":0,"gesture":"tap","x":12,"y":3}""");
+        Take(events).Should().Be("touch 0 Tap 12,3 12,3");
+
+        await user.SendAsync("""{"type":"touch","surface":0,"gesture":"longPress","x":55,"y":9}""");
+        Take(events).Should().Be("touch 0 LongPress 55,9 55,9");
+
+        await user.SendAsync("""{"type":"touch","surface":0,"gesture":"flick","x":5,"y":4,"endX":50,"endY":6}""");
+        Take(events).Should().Be("touch 0 Flick 5,4 50,6");
+
+        // A key is a key and a button.
+        await user.SendAsync("""{"type":"key","key":2,"down":true}""");
+        new[] { Take(events), Take(events) }.Should().BeEquivalentTo("key 2 True", "button 2 True");
+    }
+
+    [Fact]
+    public async Task ApplicationThatOnlyKnowsKeysGetsOnlyKeyEvents()
+    {
+        // A reference made by hand describes keys only, like an application that was built
+        // before boards had dials. It must keep working with a board that has more.
+        await using var app = await StartBoardWithControlsAsync("Test Board");
+        using var viewer = await Viewer.ConnectAsync(app);
+        using var board = OpenThroughSocketIO(app);
+
+        var events = new BlockingCollection<string>();
+        board.KeyStateChanged += (_, e) => events.Add($"key {e.Key} {e.IsDown}");
+        board.ButtonStateChanged += (_, e) => events.Add($"button {e.Button} {e.IsDown}");
+        board.DialRotated += (_, _) => events.Add("dial");
+        board.Touched += (_, _) => events.Add("touch");
+
+        board.Dials.Should().BeEmpty();
+        board.Displays.Should().HaveCount(6);
+
+        board.SetBrightness(37);
+        await viewer.ReceiveUntilAsync(IsBrightness37);
+
+        await viewer.SendAsync("""{"type":"dial","dial":0,"steps":2}""");
+        await viewer.SendAsync("""{"type":"button","button":6,"down":true}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"tap","x":1,"y":1}""");
+        await viewer.SendAsync("""{"type":"key","key":4,"down":true}""");
+
+        new[] { Take(events), Take(events) }.Should().BeEquivalentTo("key 4 True", "button 4 True");
+        events.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task InputForPartsTheBoardDoesNotHaveIsIgnored()
+    {
+        await using var app = await StartBoardWithControlsAsync("Test Board");
+        using var viewer = await Viewer.ConnectAsync(app);
+
+        var events = new BlockingCollection<string>();
+        app.Board.ButtonStateChanged += (_, e) => events.Add($"button {e.Button} {e.IsDown}");
+        app.Board.DialRotated += (_, e) => events.Add($"dial {e.Dial} {e.Steps}");
+        app.Board.Touched += (_, _) => events.Add("touch");
+
+        await viewer.SendAsync("""{"type":"dial","dial":2,"steps":1}""");
+        await viewer.SendAsync("""{"type":"dial","dial":-1,"steps":1}""");
+        await viewer.SendAsync("""{"type":"dial","dial":0,"steps":"1"}""");
+        await viewer.SendAsync("""{"type":"dial","dial":0,"steps":0}""");
+        await viewer.SendAsync("""{"type":"button","button":8,"down":true}""");
+        await viewer.SendAsync("""{"type":"button","button":-1,"down":true}""");
+        await viewer.SendAsync("""{"type":"touch","surface":1,"gesture":"tap","x":1,"y":1}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"tap","x":56,"y":1}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"tap","x":1,"y":-1}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"wave","x":1,"y":1}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"flick","x":1,"y":1}""");
+        await viewer.SendAsync("""{"type":"touch","surface":0,"gesture":"flick","x":1,"y":1,"endX":1,"endY":10}""");
+
+        // Far more steps than a hand could turn in one message are limited.
+        await viewer.SendAsync("""{"type":"dial","dial":0,"steps":2000000}""");
+
+        Take(events).Should().Be("dial 0 1000");
+        events.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ButtonOfADialIsReleasedWhenItsViewerDisconnects()
+    {
+        await using var app = await StartBoardWithControlsAsync("Test Board");
+        var viewer = await Viewer.ConnectAsync(app);
+
+        await viewer.SendAsync("""{"type":"button","button":6,"down":true}""");
+        await WaitForAsync(() => app.Board.IsButtonDown(6));
+
+        viewer.Dispose();
+
+        await WaitForAsync(() => !app.Board.IsButtonDown(6));
+    }
+
+    [Theory]
+    [InlineData("plus", 8, 9, 12, 4, 1)]
+    [InlineData("PLUS-XL", 36, 37, 42, 6, 1)]
+    [InlineData("neo", 8, 11, 10, 0, 0)]
+    public void PresetsCreateBoardsLikeTheDevices(string preset, int keys, int displays, int buttons, int dials, int touchSurfaces)
+    {
+        var options = new CommandLineOptions { Preset = preset };
+
+        Program.TryCreateSettings(options, out var settings, out _).Should().BeTrue();
+        var layout = settings.CreateLayout();
+
+        layout.Keys.Count.Should().Be(keys);
+        layout.Displays.Should().HaveCount(displays);
+        layout.Buttons.Should().HaveCount(buttons);
+        layout.Dials.Should().HaveCount(dials);
+        layout.TouchSurfaces.Should().HaveCount(touchSurfaces);
+
+        // Nothing overlaps the keys.
+        var keyArea = layout.Keys.Area;
+        layout.Displays.Skip(keys).Should().OnlyContain(d => d.Area.Top >= keyArea.Bottom);
+        layout.Dials.Should().OnlyContain(d => d.Area.Top >= keyArea.Bottom && d.Button != null);
+    }
+
+    [Fact]
+    public void DialsAndTouchStripCanBeSetWithoutAPreset()
+    {
+        var options = new CommandLineOptions { KeysX = 3, KeysY = 1, Dials = 3, TouchStrip = 40 };
+
+        Program.TryCreateSettings(options, out var settings, out _).Should().BeTrue();
+        var layout = settings.CreateLayout();
+
+        layout.Dials.Should().HaveCount(3);
+        layout.TouchSurfaces.Should().ContainSingle();
+        layout.TouchSurfaces[0].Size.Should().Be(new OmbSize(layout.Keys.Area.Width, 40));
+        layout.TouchSurfaces[0].Display.Should().BeSameAs(layout.Displays[3]);
+    }
+
+    [Theory]
+    [InlineData("deluxe", 0, 0)]
+    [InlineData(null, -1, 0)]
+    [InlineData(null, 33, 0)]
+    [InlineData(null, 0, -1)]
+    [InlineData(null, 0, 1025)]
+    public void WrongOptionsForDialsTouchStripAndPresetAreRejected(string preset, int dials, int touchStrip)
+    {
+        var options = new CommandLineOptions { Preset = preset, Dials = dials, TouchStrip = touchStrip };
+
+        Program.TryCreateSettings(options, out _, out var error).Should().BeFalse();
+        error.Should().NotBeEmpty();
+    }
+
+    private static bool IsOfType(Message message, string type)
+    {
+        return message.Json is not null && message.Json.RootElement.GetProperty("type").GetString() == type;
+    }
+
     private static bool IsBrightness37(Message message)
     {
         return message.Json is not null
@@ -273,6 +542,57 @@ public class VirtualBoardTests
             KeySize = 16,
             KeyGap = 4,
         });
+    }
+
+    /// <summary>
+    /// 3x2 keys of 16 pixels like the board of the other tests, with a touch strip
+    /// (56 x 10, display 6) and two dials (their buttons are button 6 and 7).
+    /// </summary>
+    private static Task<VirtualBoardApp> StartBoardWithControlsAsync(string deviceName)
+    {
+        return VirtualBoardApp.StartAsync(new VirtualBoardSettings
+        {
+            DeviceName = deviceName,
+            BoardPort = 0,
+            WebPort = 0,
+            KeysX = 3,
+            KeysY = 2,
+            KeySize = 16,
+            KeyGap = 4,
+            Dials = 2,
+            TouchStripHeight = 10,
+        });
+    }
+
+    /// <summary>
+    /// Opens a board the way applications usually do: found by its announcements in the
+    /// network, which is also how an application learns what a board has besides keys.
+    /// </summary>
+    private static IMacroBoard OpenThroughDiscovery(string deviceName)
+    {
+        IDeviceReference found = null;
+        using var listener = new SocketIOBoardListener();
+
+        using var subscription = listener.Subscribe(new DeviceObserver(report =>
+        {
+            if (report.Connected && report.DeviceReference is SocketIODeviceReference reference && reference.DeviceName == deviceName)
+            {
+                Volatile.Write(ref found, reference);
+            }
+        }));
+
+        SpinWait.SpinUntil(() => Volatile.Read(ref found) is not null, Timeout);
+
+        var deviceReference = Volatile.Read(ref found);
+        deviceReference.Should().NotBeNull("the board announces itself in the network");
+
+        return deviceReference.Open();
+    }
+
+    private static string Take(BlockingCollection<string> events)
+    {
+        events.TryTake(out var item, Timeout).Should().BeTrue("an event was expected");
+        return item;
     }
 
     private static IMacroBoard OpenThroughSocketIO(VirtualBoardApp app)
@@ -311,8 +631,26 @@ public class VirtualBoardTests
         return true;
     }
 
+    private sealed class DeviceObserver(Action<DeviceStateReport> onNext) : IObserver<DeviceStateReport>
+    {
+        public void OnCompleted()
+        {
+            // Nothing to do.
+        }
+
+        public void OnError(Exception error)
+        {
+            // Nothing to do.
+        }
+
+        public void OnNext(DeviceStateReport value)
+        {
+            onNext(value);
+        }
+    }
+
     /// <summary>
-    /// A message of the server: either JSON, or a key image.
+    /// A message of the server: either JSON, or the image of a key or another display.
     /// </summary>
     private sealed record Message(JsonDocument Json, int KeyId, int Width, int Height, byte[] Rgba);
 

@@ -1,0 +1,263 @@
+﻿{
+  UsbIds: [
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 154
+    }
+  ],
+  DeviceName: Stream Deck Neo,
+  Keys: [
+    {
+      X: 0,
+      Y: 0,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 96,
+      Bottom: 96,
+      Left: 0
+    },
+    {
+      X: 128,
+      Y: 0,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 128,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 224,
+      Bottom: 96,
+      Left: 128
+    },
+    {
+      X: 256,
+      Y: 0,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 256,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 352,
+      Bottom: 96,
+      Left: 256
+    },
+    {
+      X: 384,
+      Y: 0,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 384,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 480,
+      Bottom: 96,
+      Left: 384
+    },
+    {
+      X: 0,
+      Y: 128,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 0,
+        Y: 128,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 128,
+      Right: 96,
+      Bottom: 224,
+      Left: 0
+    },
+    {
+      X: 128,
+      Y: 128,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 128,
+        Y: 128,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 128,
+      Right: 224,
+      Bottom: 224,
+      Left: 128
+    },
+    {
+      X: 256,
+      Y: 128,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 256,
+        Y: 128,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 128,
+      Right: 352,
+      Bottom: 224,
+      Left: 256
+    },
+    {
+      X: 384,
+      Y: 128,
+      Width: 96,
+      Height: 96,
+      Location: {
+        X: 384,
+        Y: 128,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 96,
+        Height: 96,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 128,
+      Right: 480,
+      Bottom: 224,
+      Left: 384
+    }
+  ],
+  Driver: {
+    HeaderSize: 8,
+    ReportSize: 1024,
+    ExpectedFeatureReportLength: 32,
+    ExpectedOutputReportLength: 1024,
+    ExpectedInputReportLength: 512,
+    KeyReportOffset: 4,
+    FirmwareVersionFeatureId: 5,
+    SerialNumberFeatureId: 6,
+    FirmwareVersionReportSkip: 6,
+    SerialNumberReportSkip: 2,
+    BytesPerSecondLimit: 1500000.0,
+    KeyImageSize: 96,
+    Rotation: 180,
+    WindowArea: {
+      X: 116,
+      Y: 243,
+      Width: 248,
+      Height: 58,
+      Location: {
+        X: 116,
+        Y: 243,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 248,
+        Height: 58,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 243,
+      Right: 364,
+      Bottom: 301,
+      Left: 116
+    },
+    WindowUpdate: 0,
+    WindowHasTouch: false,
+    SensorAreas: [
+      {
+        X: 0,
+        Y: 243,
+        Width: 96,
+        Height: 58,
+        Location: {
+          X: 0,
+          Y: 243,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 96,
+          Height: 58,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 243,
+        Right: 96,
+        Bottom: 301,
+        Left: 0
+      },
+      {
+        X: 384,
+        Y: 243,
+        Width: 96,
+        Height: 58,
+        Location: {
+          X: 384,
+          Y: 243,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 96,
+          Height: 58,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 243,
+        Right: 480,
+        Bottom: 301,
+        Left: 384
+      }
+    ],
+    FirstSensorIndex: 8,
+    DialStepsPerTurn: 30
+  }
+}

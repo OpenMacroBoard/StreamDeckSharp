@@ -33,4 +33,13 @@ internal sealed class CommandLineOptions
 
     [Option(HelpText = "Gap between the keys in pixels.")]
     public int KeyGap { get; set; } = 25;
+
+    [Option("dials", Required = false, HelpText = "Number of dials (with push button) in a row below the keys.")]
+    public int Dials { get; set; }
+
+    [Option("touch-strip", Required = false, HelpText = "Height in pixels of a touch display below the keys, as wide as the keys. 0 for none.")]
+    public int TouchStrip { get; set; }
+
+    [Option("preset", Required = false, HelpText = "A ready-made board that replaces the key, dial and touch strip options: plus (4x2 keys, touch strip, 4 dials), plus-xl (9x4 keys, touch strip, 6 dials) or neo (4x2 keys, info screen, 2 lit touch buttons).")]
+    public string? Preset { get; set; }
 }

@@ -17,7 +17,11 @@ internal class SocketIODeviceMetaData
     /// The version of this meta structure.
     /// </summary>
     /// <remarks>
-    /// <para>The value is currently not checked, but that might change in the future.</para>
+    /// <para>
+    /// Version 1 only knows keys. A host with version 2 or higher understands the packages for
+    /// displays that are not keys, and sends buttons, dials and touches to clients that said hello
+    /// (see <see cref="PackageType.Hello"/>).
+    /// </para>
     /// </remarks>
     [JsonProperty("v")]
     public int MetaVersion { get; set; }
@@ -45,4 +49,11 @@ internal class SocketIODeviceMetaData
     /// </summary>
     [JsonProperty("keys")]
     public KeyDetails Keys { get; set; } = new();
+
+    /// <summary>
+    /// What the device has besides its keys (displays, buttons, dials, touch surfaces),
+    /// or null for a device that only has keys. Since version 2 of the meta structure.
+    /// </summary>
+    [JsonProperty("x", NullValueHandling = NullValueHandling.Ignore)]
+    public ExtraControlDetails? Extras { get; set; }
 }

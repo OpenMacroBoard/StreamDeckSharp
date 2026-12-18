@@ -24,6 +24,17 @@ internal static class Program
             return false;
         }
 
+        if (options.Dials < 0 || options.Dials > 32 || options.TouchStrip < 0 || options.TouchStrip > 1024)
+        {
+            error = "The number of dials (--dials) must be 0 to 32 and the height of the touch strip (--touch-strip) 0 to 1024.";
+            return false;
+        }
+
+        if (!TryApplyPreset(options, out error))
+        {
+            return false;
+        }
+
         if (!IPAddress.TryParse(options.BindingIpAddress ?? "127.0.0.1", out var bindAddress))
         {
             error = $"'{options.BindingIpAddress}' (--binding) is not an IP address.";
@@ -49,10 +60,55 @@ internal static class Program
             KeysY = options.KeysY,
             KeySize = options.KeySize,
             KeyGap = options.KeyGap,
+            Dials = options.Dials,
+            TouchStripHeight = options.TouchStrip,
+            InfoScreenWithTouchButtons = IsPreset(options, "neo"),
             ShowBoardEndpoint = !options.HideIpTitleBar,
         };
 
         error = string.Empty;
+        return true;
+    }
+
+    private static bool IsPreset(CommandLineOptions options, string name)
+    {
+        return string.Equals(options.Preset, name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// A preset replaces the options for keys, dials and touch strip. The numbers are those
+    /// StreamDeckSharp uses for the devices the presets are named after.
+    /// </summary>
+    private static bool TryApplyPreset(CommandLineOptions options, out string error)
+    {
+        error = string.Empty;
+
+        if (string.IsNullOrEmpty(options.Preset))
+        {
+            return true;
+        }
+
+        if (IsPreset(options, "plus"))
+        {
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 120, 107);
+            (options.Dials, options.TouchStrip) = (4, 100);
+        }
+        else if (IsPreset(options, "plus-xl"))
+        {
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (9, 4, 112, 34);
+            (options.Dials, options.TouchStrip) = (6, 100);
+        }
+        else if (IsPreset(options, "neo"))
+        {
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 96, 32);
+            (options.Dials, options.TouchStrip) = (0, 0);
+        }
+        else
+        {
+            error = $"'{options.Preset}' (--preset) is not known. Use plus, plus-xl or neo.";
+            return false;
+        }
+
         return true;
     }
 

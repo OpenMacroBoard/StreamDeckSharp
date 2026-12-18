@@ -12,23 +12,20 @@ internal class CachedHidClient : BasicHidClient
 
     public CachedHidClient(
         IStreamDeckHid deckHid,
-        IKeyLayout keys,
+        BoardLayout layout,
         IStreamDeckHidComDriver hidComDriver,
         IJpegEncoder jpegEncoder
     )
-        : base(deckHid, keys, hidComDriver, jpegEncoder)
+        : base(deckHid, layout, hidComDriver, jpegEncoder)
     {
         imageQueue = new();
         writerTask = StartBitmapWriterTask();
     }
 
-    public override void SetKeyBitmap(int keyId, KeyBitmap bitmapData)
+    protected override void SendPayload(int hardwareDisplayId, byte[] payload)
     {
         ThrowIfAlreadyDisposed();
-        keyId = HidComDriver.KeyIdMapper.ExtKeyIdToHardwareKeyId(keyId);
-
-        var payload = HidComDriver.GeneratePayload(bitmapData, JpegEncoder);
-        imageQueue.Add(keyId, payload);
+        imageQueue.Add(hardwareDisplayId, payload);
     }
 
     protected override void Shutdown()
@@ -49,7 +46,7 @@ internal class CachedHidClient : BasicHidClient
         {
             while (true)
             {
-                var (success, keyId, payload) = imageQueue.Take();
+                var (success, displayId, payload) = imageQueue.Take();
 
                 if (!success)
                 {
@@ -57,19 +54,7 @@ internal class CachedHidClient : BasicHidClient
                     break;
                 }
 
-                var reports = OutputReportSplitter.Split(
-                    payload,
-                    Buffer,
-                    HidComDriver.ReportSize,
-                    HidComDriver.HeaderSize,
-                    keyId,
-                    HidComDriver.PrepareDataForTransmission
-                );
-
-                foreach (var report in reports)
-                {
-                    DeckHid.WriteReport(report);
-                }
+                WritePayload(displayId, payload);
             }
         }
 

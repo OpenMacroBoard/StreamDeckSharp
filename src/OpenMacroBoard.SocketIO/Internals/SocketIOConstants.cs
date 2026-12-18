@@ -7,4 +7,9 @@ internal static class SocketIOConstants
     /// other UDP discovery mechanisms.
     /// </summary>
     public const string BeaconIdentifier = "#Rm7M?";
+
+    /// <summary>
+    /// The version of the meta structure and the packages this library speaks.
+    /// </summary>
+    public const int MetaVersion = 2;
 }

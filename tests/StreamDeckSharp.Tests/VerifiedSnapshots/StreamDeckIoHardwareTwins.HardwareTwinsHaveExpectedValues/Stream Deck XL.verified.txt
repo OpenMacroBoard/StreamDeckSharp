@@ -700,6 +700,32 @@
     FirmwareVersionReportSkip: 6,
     SerialNumberReportSkip: 2,
     BytesPerSecondLimit: Infinity,
-    KeyImageSize: 96
+    KeyImageSize: 96,
+    Rotation: 180,
+    WindowArea: {
+      X: 0,
+      Y: 0,
+      Width: 0,
+      Height: 0,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 0,
+        Height: 0,
+        IsEmpty: true
+      },
+      IsEmpty: true,
+      Top: 0,
+      Right: 0,
+      Bottom: 0,
+      Left: 0
+    },
+    WindowUpdate: 0,
+    WindowHasTouch: false,
+    FirstSensorIndex: 0,
+    DialStepsPerTurn: 30
   }
 }

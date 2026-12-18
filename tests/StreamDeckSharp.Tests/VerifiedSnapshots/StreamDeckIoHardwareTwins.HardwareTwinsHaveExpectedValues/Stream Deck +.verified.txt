@@ -1,0 +1,305 @@
+﻿{
+  UsbIds: [
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 132
+    }
+  ],
+  DeviceName: Stream Deck +,
+  Keys: [
+    {
+      X: 0,
+      Y: 0,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 120,
+      Bottom: 120,
+      Left: 0
+    },
+    {
+      X: 227,
+      Y: 0,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 227,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 347,
+      Bottom: 120,
+      Left: 227
+    },
+    {
+      X: 454,
+      Y: 0,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 454,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 574,
+      Bottom: 120,
+      Left: 454
+    },
+    {
+      X: 681,
+      Y: 0,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 681,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 801,
+      Bottom: 120,
+      Left: 681
+    },
+    {
+      X: 0,
+      Y: 227,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 0,
+        Y: 227,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 227,
+      Right: 120,
+      Bottom: 347,
+      Left: 0
+    },
+    {
+      X: 227,
+      Y: 227,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 227,
+        Y: 227,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 227,
+      Right: 347,
+      Bottom: 347,
+      Left: 227
+    },
+    {
+      X: 454,
+      Y: 227,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 454,
+        Y: 227,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 227,
+      Right: 574,
+      Bottom: 347,
+      Left: 454
+    },
+    {
+      X: 681,
+      Y: 227,
+      Width: 120,
+      Height: 120,
+      Location: {
+        X: 681,
+        Y: 227,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 120,
+        Height: 120,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 227,
+      Right: 801,
+      Bottom: 347,
+      Left: 681
+    }
+  ],
+  Driver: {
+    HeaderSize: 8,
+    ReportSize: 1024,
+    ExpectedFeatureReportLength: 32,
+    ExpectedOutputReportLength: 1024,
+    ExpectedInputReportLength: 512,
+    KeyReportOffset: 4,
+    FirmwareVersionFeatureId: 5,
+    SerialNumberFeatureId: 6,
+    FirmwareVersionReportSkip: 6,
+    SerialNumberReportSkip: 2,
+    BytesPerSecondLimit: 1500000.0,
+    KeyImageSize: 120,
+    Rotation: 0,
+    WindowArea: {
+      X: 0,
+      Y: 380,
+      Width: 800,
+      Height: 100,
+      Location: {
+        X: 0,
+        Y: 380,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 800,
+        Height: 100,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 380,
+      Right: 800,
+      Bottom: 480,
+      Left: 0
+    },
+    WindowUpdate: 1,
+    WindowHasTouch: true,
+    FirstSensorIndex: 0,
+    DialAreas: [
+      {
+        X: 10,
+        Y: 510,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 10,
+          Y: 510,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 510,
+        Right: 110,
+        Bottom: 610,
+        Left: 10
+      },
+      {
+        X: 237,
+        Y: 510,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 237,
+          Y: 510,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 510,
+        Right: 337,
+        Bottom: 610,
+        Left: 237
+      },
+      {
+        X: 464,
+        Y: 510,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 464,
+          Y: 510,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 510,
+        Right: 564,
+        Bottom: 610,
+        Left: 464
+      },
+      {
+        X: 691,
+        Y: 510,
+        Width: 100,
+        Height: 100,
+        Location: {
+          X: 691,
+          Y: 510,
+          IsEmpty: false
+        },
+        Size: {
+          Width: 100,
+          Height: 100,
+          IsEmpty: false
+        },
+        IsEmpty: false,
+        Top: 510,
+        Right: 791,
+        Bottom: 610,
+        Left: 691
+      }
+    ],
+    DialStepsPerTurn: 30
+  }
+}

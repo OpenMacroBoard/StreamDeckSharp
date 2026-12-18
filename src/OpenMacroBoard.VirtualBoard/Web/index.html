@@ -69,14 +69,22 @@
 
 // Protocol (see the README of OpenMacroBoard.VirtualBoard):
 //   server -> page, text:   {"type":"board", ...}, {"type":"keyState","key":n,"down":bool},
-//                           {"type":"brightness","percent":n}
-//   server -> page, binary: [1][key u16][width u16][height u16][RGBA pixels], little endian
-//   page -> server, text:   {"type":"key","key":n,"down":bool}
+//                           {"type":"buttonState","button":n,"down":bool},
+//                           {"type":"dial","dial":n,"steps":n}, {"type":"brightness","percent":n}
+//   server -> page, binary: [1][display u16][width u16][height u16][RGBA pixels], little endian
+//   page -> server, text:   {"type":"key","key":n,"down":bool}, {"type":"button","button":n,"down":bool},
+//                           {"type":"dial","dial":n,"steps":n},
+//                           {"type":"touch","surface":n,"gesture":"tap|longPress|flick","x":n,"y":n,"endX":n,"endY":n}
 
 const KEY_CORNER_RADIUS = 10;      // in key image pixels
 const GLASS_SCALE = 1.125;         // the glass overlay is a bit larger than the key image
 const GLASS_SCALE_PRESSED = 1.1;
 const RECONNECT_DELAY_MS = 1000;
+const LONG_PRESS_MS = 500;
+const FLICK_MIN_DISTANCE = 12;     // in board pixels; a shorter movement is a tap or a long press
+const WHEEL_PIXELS_PER_STEP = 50;
+const DRAG_PIXELS_PER_STEP = 10;   // in CSS pixels, for turning a dial with a finger
+const TOUCH_MARK_MS = 350;
 
 const canvas = document.getElementById('board');
 const stage = document.getElementById('stage');
@@ -89,9 +97,13 @@ glass.src = 'glassKey.png';
 glass.addEventListener('load', requestDraw);
 
 let board = null;                  // the "board" message, or null before the first connection
-let keyImages = [];                // one small canvas per key, or null for a black key
-let keysDown = new Set();          // keys that are down on the board (any viewer)
-const heldByPointer = new Map();   // pointer ID -> key this page holds with that pointer
+let displayImages = new Map();     // display ID -> small canvas, missing or null for a black display
+let buttonsDown = new Set();       // buttons (keys included) that are down on the board (any viewer)
+const heldByPointer = new Map();   // pointer ID -> button this page holds with that pointer
+const gestures = new Map();        // pointer ID -> a touch on a touch surface or a finger on a dial
+const dialSteps = new Map();       // dial ID -> steps it was turned so far
+const wheelRest = new Map();       // dial ID -> wheel movement that was not enough for a step yet
+let touchMarks = [];               // short-lived marks where a touch surface was touched
 let brightness = 100;
 let socket = null;
 let drawRequested = false;
@@ -105,9 +117,10 @@ function connect() {
   socket.addEventListener('message', onMessage);
 
   socket.addEventListener('close', () => {
-    // The server releases the keys of this page itself when the connection ends.
+    // The server releases the buttons of this page itself when the connection ends.
     heldByPointer.clear();
-    keysDown = new Set();
+    gestures.clear();
+    buttonsDown = new Set();
     statusBox.hidden = false;
     requestDraw();
     setTimeout(connect, RECONNECT_DELAY_MS);
@@ -116,7 +129,7 @@ function connect() {
 
 function onMessage(event) {
   if (typeof event.data !== 'string') {
-    onKeyImage(new DataView(event.data));
+    onDisplayImage(new DataView(event.data));
     return;
   }
 
@@ -124,20 +137,31 @@ function onMessage(event) {
 
   if (message.type === 'board') {
     board = message;
+    board.displays = board.displays || [];
+    board.buttons = board.buttons || [];
+    board.dials = board.dials || [];
+    board.touchSurfaces = board.touchSurfaces || [];
+    board.keyCount = board.countX * board.countY;
+
     brightness = message.brightness;
-    keyImages = new Array(board.countX * board.countY).fill(null);
-    keysDown = new Set();
+    displayImages = new Map();
+    buttonsDown = new Set();
+    dialSteps.clear();
 
     const title = board.endpoint ? `${board.deviceName} (${board.endpoint})` : board.deviceName;
     document.title = title;
     caption.textContent = title;
     resize();
-  } else if (message.type === 'keyState') {
+  } else if (message.type === 'keyState' || message.type === 'buttonState') {
+    const button = message.type === 'keyState' ? message.key : message.button;
+
     if (message.down) {
-      keysDown.add(message.key);
+      buttonsDown.add(button);
     } else {
-      keysDown.delete(message.key);
+      buttonsDown.delete(button);
     }
+  } else if (message.type === 'dial') {
+    dialSteps.set(message.dial, (dialSteps.get(message.dial) || 0) + message.steps);
   } else if (message.type === 'brightness') {
     brightness = message.percent;
   }
@@ -145,41 +169,67 @@ function onMessage(event) {
   requestDraw();
 }
 
-function onKeyImage(view) {
+function onDisplayImage(view) {
   if (view.getUint8(0) !== 1 || !board) {
     return;
   }
 
-  const key = view.getUint16(1, true);
+  const display = view.getUint16(1, true);
   const width = view.getUint16(3, true);
   const height = view.getUint16(5, true);
 
-  if (key >= keyImages.length) {
-    return;
-  }
-
   if (width === 0 || height === 0) {
-    keyImages[key] = null;
+    displayImages.set(display, null);
   } else {
     const pixels = new Uint8ClampedArray(view.buffer, view.byteOffset + 7, width * height * 4);
     const image = document.createElement('canvas');
     image.width = width;
     image.height = height;
     image.getContext('2d').putImageData(new ImageData(pixels, width, height), 0, 0);
-    keyImages[key] = image;
+    displayImages.set(display, image);
   }
 
   requestDraw();
 }
 
 // --- layout: all coordinates below are in key image pixels ---------------------------------
+// The board message uses the coordinates of the keys (the first key starts at 0, 0). On the
+// page everything is moved by one gap, which is the border around the board.
+
+function partsOf(list) {
+  return board ? board[list] : [];
+}
+
+function rightmost() {
+  let right = board.countX * board.keySize + (board.countX - 1) * board.gapSize;
+
+  for (const list of ['displays', 'buttons', 'dials', 'touchSurfaces']) {
+    for (const part of partsOf(list)) {
+      right = Math.max(right, part.x + part.width);
+    }
+  }
+
+  return right;
+}
+
+function lowest() {
+  let bottom = board.countY * board.keySize + (board.countY - 1) * board.gapSize;
+
+  for (const list of ['displays', 'buttons', 'dials', 'touchSurfaces']) {
+    for (const part of partsOf(list)) {
+      bottom = Math.max(bottom, part.y + part.height);
+    }
+  }
+
+  return bottom;
+}
 
 function boardWidth() {
-  return board.countX * board.keySize + (board.countX + 1) * board.gapSize;
+  return rightmost() + 2 * board.gapSize;
 }
 
 function boardHeight() {
-  return board.countY * board.keySize + (board.countY + 1) * board.gapSize;
+  return lowest() + 2 * board.gapSize;
 }
 
 function keyRect(key) {
@@ -189,24 +239,77 @@ function keyRect(key) {
   return {
     x: board.gapSize + column * (board.keySize + board.gapSize),
     y: board.gapSize + row * (board.keySize + board.gapSize),
-    size: board.keySize,
+    width: board.keySize,
+    height: board.keySize,
   };
 }
 
-function keyAt(clientX, clientY) {
+function partRect(part) {
+  return { x: board.gapSize + part.x, y: board.gapSize + part.y, width: part.width, height: part.height };
+}
+
+function contains(rect, x, y) {
+  return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+}
+
+function toBoard(clientX, clientY) {
   const bounds = canvas.getBoundingClientRect();
-  const x = (clientX - bounds.left) * boardWidth() / bounds.width;
-  const y = (clientY - bounds.top) * boardHeight() / bounds.height;
 
-  for (let key = 0; key < keyImages.length; key++) {
-    const rect = keyRect(key);
+  return {
+    x: (clientX - bounds.left) * boardWidth() / bounds.width,
+    y: (clientY - bounds.top) * boardHeight() / bounds.height,
+  };
+}
 
-    if (x >= rect.x && x <= rect.x + rect.size && y >= rect.y && y <= rect.y + rect.size) {
-      return key;
+function isDialButton(buttonId) {
+  return partsOf('dials').some(dial => dial.button === buttonId);
+}
+
+// What is at a position: a key or another button (kind "button"), a dial or a touch surface.
+function partAt(clientX, clientY) {
+  const { x, y } = toBoard(clientX, clientY);
+
+  for (let key = 0; key < board.keyCount; key++) {
+    if (contains(keyRect(key), x, y)) {
+      return { kind: 'button', id: key };
     }
   }
 
-  return -1;
+  for (const dial of partsOf('dials')) {
+    const rect = partRect(dial);
+    const radius = Math.min(rect.width, rect.height) / 2;
+
+    if (Math.hypot(x - (rect.x + rect.width / 2), y - (rect.y + rect.height / 2)) <= radius) {
+      return { kind: 'dial', id: dial.id, dial: dial };
+    }
+  }
+
+  for (const button of partsOf('buttons')) {
+    if (!isDialButton(button.id) && contains(partRect(button), x, y)) {
+      return { kind: 'button', id: button.id };
+    }
+  }
+
+  for (const surface of partsOf('touchSurfaces')) {
+    const rect = partRect(surface);
+
+    if (contains(rect, x, y)) {
+      return { kind: 'touch', id: surface.id, surface: surface, position: touchPosition(surface, x, y) };
+    }
+  }
+
+  return null;
+}
+
+// The position on a touch surface in its own range, also for a point outside of it.
+function touchPosition(surface, x, y) {
+  const rect = partRect(surface);
+  const clamp = (value, max) => Math.min(max, Math.max(0, Math.floor(value)));
+
+  return {
+    x: clamp((x - rect.x) * surface.rangeX / rect.width, surface.rangeX - 1),
+    y: clamp((y - rect.y) * surface.rangeY / rect.height, surface.rangeY - 1),
+  };
 }
 
 function resize() {
@@ -237,6 +340,158 @@ function requestDraw() {
   }
 }
 
+function isPressed(button) {
+  return buttonsDown.has(button) || isHeldHere(button);
+}
+
+function dimForBrightness(rect) {
+  if (brightness < 100) {
+    // Brightness 0 is not fully black, a real display still glows a little.
+    context.fillStyle = `rgba(0, 0, 0, ${(100 - brightness) / 100 * 0.9})`;
+    context.fillRect(rect.x, rect.y, rect.width, rect.height);
+  }
+}
+
+function drawDisplay(displayId, rect, cornerRadius) {
+  context.save();
+  context.beginPath();
+  context.roundRect(rect.x, rect.y, rect.width, rect.height, cornerRadius);
+  context.clip();
+
+  context.fillStyle = '#000';
+  context.fillRect(rect.x, rect.y, rect.width, rect.height);
+
+  const image = displayImages.get(displayId);
+
+  if (image) {
+    // A display with few pixels (a light) shows flat color, not a blurred image.
+    context.imageSmoothingEnabled = image.width > 2 || image.height > 2;
+    context.drawImage(image, rect.x, rect.y, rect.width, rect.height);
+    context.imageSmoothingEnabled = true;
+  }
+
+  dimForBrightness(rect);
+  context.restore();
+}
+
+function drawKey(key) {
+  const rect = keyRect(key);
+
+  drawDisplay(key, rect, KEY_CORNER_RADIUS);
+
+  if (glass.complete && glass.naturalWidth > 0) {
+    const glassSize = rect.width * (isPressed(key) ? GLASS_SCALE_PRESSED : GLASS_SCALE);
+    const offset = (glassSize - rect.width) / 2;
+    context.drawImage(glass, rect.x - offset, rect.y - offset, glassSize, glassSize);
+  }
+}
+
+// A button that is not a key: a flat touch button, lit by its display if it has one.
+function drawButton(button) {
+  const rect = partRect(button);
+  const pressed = isPressed(button.id);
+  const radius = Math.min(rect.height / 2, 14);
+  const inset = pressed ? 2 : 0;
+  const face = { x: rect.x + inset, y: rect.y + inset, width: rect.width - 2 * inset, height: rect.height - 2 * inset };
+
+  context.fillStyle = '#1f1f1f';
+  context.beginPath();
+  context.roundRect(face.x, face.y, face.width, face.height, radius);
+  context.fill();
+
+  if (button.display !== null) {
+    // The light: a bar in the lower part of the button.
+    const light = {
+      x: face.x + face.width * 0.2,
+      y: face.y + face.height * 0.62,
+      width: face.width * 0.6,
+      height: Math.max(3, face.height * 0.14),
+    };
+
+    drawDisplay(button.display, light, light.height / 2);
+  }
+
+  context.strokeStyle = pressed ? '#8a8a8a' : '#3a3a3a';
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.roundRect(face.x, face.y, face.width, face.height, radius);
+  context.stroke();
+}
+
+function drawDial(dial) {
+  const rect = partRect(dial);
+  const centerX = rect.x + rect.width / 2;
+  const centerY = rect.y + rect.height / 2;
+  const pressed = dial.button !== null && isPressed(dial.button);
+  const radius = Math.min(rect.width, rect.height) / 2 * (pressed ? 0.93 : 1);
+  const angle = (dialSteps.get(dial.id) || 0) / dial.stepsPerTurn * 2 * Math.PI;
+
+  const body = context.createRadialGradient(
+    centerX - radius * 0.3, centerY - radius * 0.3, radius * 0.1, centerX, centerY, radius);
+  body.addColorStop(0, '#4a4a4a');
+  body.addColorStop(1, '#1c1c1c');
+
+  context.fillStyle = body;
+  context.beginPath();
+  context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+  context.fill();
+
+  context.strokeStyle = pressed ? '#8a8a8a' : '#3a3a3a';
+  context.lineWidth = 1.5;
+  context.stroke();
+
+  // Notches around the rim and one mark that shows how far the dial was turned.
+  context.save();
+  context.translate(centerX, centerY);
+  context.rotate(angle);
+
+  context.strokeStyle = '#2c2c2c';
+  context.lineWidth = 1;
+
+  for (let i = 0; i < dial.stepsPerTurn; i++) {
+    context.rotate(2 * Math.PI / dial.stepsPerTurn);
+    context.beginPath();
+    context.moveTo(0, -radius * 0.98);
+    context.lineTo(0, -radius * 0.88);
+    context.stroke();
+  }
+
+  context.strokeStyle = '#e8e8e8';
+  context.lineWidth = Math.max(2, radius * 0.07);
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(0, -radius * 0.8);
+  context.lineTo(0, -radius * 0.45);
+  context.stroke();
+  context.restore();
+}
+
+function drawTouchMarks() {
+  const now = performance.now();
+  touchMarks = touchMarks.filter(mark => now - mark.time < TOUCH_MARK_MS);
+
+  for (const mark of touchMarks) {
+    const age = (now - mark.time) / TOUCH_MARK_MS;
+
+    context.strokeStyle = `rgba(255, 255, 255, ${0.8 * (1 - age)})`;
+    context.lineWidth = 2;
+    context.beginPath();
+
+    if (mark.endX === undefined) {
+      context.arc(mark.x, mark.y, 6 + 14 * age, 0, 2 * Math.PI);
+    } else {
+      context.moveTo(mark.x, mark.y);
+      context.lineTo(mark.endX, mark.endY);
+    }
+
+    context.stroke();
+  }
+
+  if (touchMarks.length > 0) {
+    requestDraw();
+  }
+}
+
 function draw() {
   drawRequested = false;
 
@@ -251,43 +506,37 @@ function draw() {
   context.fillStyle = '#141414';
   context.fillRect(0, 0, boardWidth(), boardHeight());
 
-  for (let key = 0; key < keyImages.length; key++) {
-    const rect = keyRect(key);
-    const pressed = keysDown.has(key) || isHeldHere(key);
+  for (let key = 0; key < board.keyCount; key++) {
+    drawKey(key);
+  }
 
-    context.save();
-    context.beginPath();
-    context.roundRect(rect.x, rect.y, rect.size, rect.size, KEY_CORNER_RADIUS);
-    context.clip();
+  // Displays that are the light of a button are drawn with that button.
+  const lights = new Set(board.buttons.map(button => button.display));
 
-    context.fillStyle = '#000';
-    context.fillRect(rect.x, rect.y, rect.size, rect.size);
-
-    if (keyImages[key]) {
-      context.drawImage(keyImages[key], rect.x, rect.y, rect.size, rect.size);
-    }
-
-    if (brightness < 100) {
-      // Brightness 0 is not fully black, a real display still glows a little.
-      context.fillStyle = `rgba(0, 0, 0, ${(100 - brightness) / 100 * 0.9})`;
-      context.fillRect(rect.x, rect.y, rect.size, rect.size);
-    }
-
-    context.restore();
-
-    if (glass.complete && glass.naturalWidth > 0) {
-      const glassSize = rect.size * (pressed ? GLASS_SCALE_PRESSED : GLASS_SCALE);
-      const offset = (glassSize - rect.size) / 2;
-      context.drawImage(glass, rect.x - offset, rect.y - offset, glassSize, glassSize);
+  for (const display of board.displays) {
+    if (!lights.has(display.id)) {
+      drawDisplay(display.id, partRect(display), 6);
     }
   }
+
+  for (const button of board.buttons) {
+    if (!isDialButton(button.id)) {
+      drawButton(button);
+    }
+  }
+
+  for (const dial of board.dials) {
+    drawDial(dial);
+  }
+
+  drawTouchMarks();
 }
 
 // --- input ---------------------------------------------------------------------------------
 
-function isHeldHere(key) {
+function isHeldHere(button) {
   for (const held of heldByPointer.values()) {
-    if (held === key) {
+    if (held === button) {
       return true;
     }
   }
@@ -295,36 +544,56 @@ function isHeldHere(key) {
   return false;
 }
 
-function sendKey(key, down) {
+function send(message) {
   if (socket && socket.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ type: 'key', key: key, down: down }));
+    socket.send(JSON.stringify(message));
   }
 }
 
-// A pointer (mouse button, finger, pen) holds at most one key. Dragging onto another key
+function sendButton(button, down) {
+  // Keys keep their own message.
+  if (button < board.keyCount) {
+    send({ type: 'key', key: button, down: down });
+  } else {
+    send({ type: 'button', button: button, down: down });
+  }
+}
+
+// A pointer (mouse button, finger, pen) holds at most one button. Dragging onto another button
 // releases the first one and presses the other, like on the old virtual board.
-function moveHold(pointerId, key) {
+function moveHold(pointerId, button) {
   const before = heldByPointer.has(pointerId) ? heldByPointer.get(pointerId) : -1;
 
-  if (before === key) {
+  if (before === button) {
     return;
   }
 
-  if (key >= 0) {
-    heldByPointer.set(pointerId, key);
+  if (button >= 0) {
+    heldByPointer.set(pointerId, button);
   } else {
     heldByPointer.delete(pointerId);
   }
 
   if (before >= 0 && !isHeldHere(before)) {
-    sendKey(before, false);
+    sendButton(before, false);
   }
 
-  if (key >= 0) {
-    sendKey(key, true);
+  if (button >= 0) {
+    sendButton(button, true);
   }
 
   requestDraw();
+}
+
+function buttonAt(clientX, clientY) {
+  const part = partAt(clientX, clientY);
+  return part && part.kind === 'button' ? part.id : -1;
+}
+
+function turnDial(dial, steps) {
+  if (steps !== 0) {
+    send({ type: 'dial', dial: dial.id, steps: steps });
+  }
 }
 
 canvas.addEventListener('pointerdown', event => {
@@ -332,20 +601,119 @@ canvas.addEventListener('pointerdown', event => {
     return;
   }
 
+  const part = partAt(event.clientX, event.clientY);
   canvas.setPointerCapture(event.pointerId);
-  moveHold(event.pointerId, keyAt(event.clientX, event.clientY));
   event.preventDefault();
-});
 
-canvas.addEventListener('pointermove', event => {
-  if (board && canvas.hasPointerCapture(event.pointerId)) {
-    moveHold(event.pointerId, keyAt(event.clientX, event.clientY));
+  if (part && part.kind === 'touch') {
+    gestures.set(event.pointerId, {
+      kind: 'touch', surface: part.surface, start: part.position, time: performance.now(),
+      startBoard: toBoard(event.clientX, event.clientY),
+    });
+  } else if (part && part.kind === 'dial') {
+    if (event.pointerType === 'mouse') {
+      // The mouse pushes the dial, the wheel turns it.
+      if (part.dial.button !== null) {
+        moveHold(event.pointerId, part.dial.button);
+        gestures.set(event.pointerId, { kind: 'dialPush' });
+      }
+    } else {
+      // A finger turns the dial by moving, and pushes it with a tap.
+      gestures.set(event.pointerId, { kind: 'dialDrag', dial: part.dial, lastX: event.clientX, lastY: event.clientY, rest: 0, turned: false });
+    }
+  } else {
+    moveHold(event.pointerId, part ? part.id : -1);
   }
 });
 
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  canvas.addEventListener(type, event => moveHold(event.pointerId, -1));
+canvas.addEventListener('pointermove', event => {
+  if (!board || !canvas.hasPointerCapture(event.pointerId)) {
+    return;
+  }
+
+  const gesture = gestures.get(event.pointerId);
+
+  if (!gesture) {
+    moveHold(event.pointerId, buttonAt(event.clientX, event.clientY));
+  } else if (gesture.kind === 'dialDrag') {
+    // To the right and upwards is clockwise.
+    gesture.rest += (event.clientX - gesture.lastX) - (event.clientY - gesture.lastY);
+    gesture.lastX = event.clientX;
+    gesture.lastY = event.clientY;
+
+    const steps = Math.trunc(gesture.rest / DRAG_PIXELS_PER_STEP);
+
+    if (steps !== 0) {
+      gesture.rest -= steps * DRAG_PIXELS_PER_STEP;
+      gesture.turned = true;
+      turnDial(gesture.dial, steps);
+    }
+  }
+});
+
+function endPointer(event, completed) {
+  const gesture = gestures.get(event.pointerId);
+  gestures.delete(event.pointerId);
+
+  if (gesture && completed && gesture.kind === 'touch') {
+    const surface = gesture.surface;
+    const endBoard = toBoard(event.clientX, event.clientY);
+    const end = touchPosition(surface, endBoard.x, endBoard.y);
+    const distance = Math.hypot(endBoard.x - gesture.startBoard.x, endBoard.y - gesture.startBoard.y);
+    const message = { type: 'touch', surface: surface.id, x: gesture.start.x, y: gesture.start.y };
+    const mark = { x: gesture.startBoard.x, y: gesture.startBoard.y, time: performance.now() };
+
+    if (distance >= FLICK_MIN_DISTANCE) {
+      message.gesture = 'flick';
+      message.endX = end.x;
+      message.endY = end.y;
+      mark.endX = endBoard.x;
+      mark.endY = endBoard.y;
+    } else {
+      message.gesture = performance.now() - gesture.time >= LONG_PRESS_MS ? 'longPress' : 'tap';
+    }
+
+    send(message);
+    touchMarks.push(mark);
+    requestDraw();
+  } else if (gesture && completed && gesture.kind === 'dialDrag' && !gesture.turned && gesture.dial.button !== null) {
+    // A tap on a dial pushes it for a moment.
+    const button = gesture.dial.button;
+    sendButton(button, true);
+    setTimeout(() => sendButton(button, false), 120);
+  }
+
+  moveHold(event.pointerId, -1);
 }
+
+canvas.addEventListener('pointerup', event => endPointer(event, true));
+
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(type, event => endPointer(event, false));
+}
+
+canvas.addEventListener('wheel', event => {
+  if (!board) {
+    return;
+  }
+
+  const part = partAt(event.clientX, event.clientY);
+
+  if (!part || part.kind !== 'dial') {
+    return;
+  }
+
+  event.preventDefault();
+
+  // Lines and pages count as one step per event, pixels are added up. Scrolling up is clockwise.
+  const rest = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+    ? (wheelRest.get(part.id) || 0) - event.deltaY
+    : -Math.sign(event.deltaY) * WHEEL_PIXELS_PER_STEP;
+
+  const steps = Math.trunc(rest / WHEEL_PIXELS_PER_STEP);
+  wheelRest.set(part.id, rest - steps * WHEEL_PIXELS_PER_STEP);
+  turnDial(part.dial, steps);
+}, { passive: false });
 
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 window.addEventListener('resize', resize);

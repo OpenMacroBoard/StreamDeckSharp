@@ -1,5 +1,6 @@
 using OpenMacroBoard.SDK;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Net;
@@ -11,6 +12,8 @@ namespace OpenMacroBoard.SocketIO.Internals;
 internal sealed class SocketIOMacroBoardClient : IMacroBoard
 {
     private readonly IPEndPoint ipEndPoint;
+    private readonly BoardLayout layout;
+    private readonly bool hostKnowsExtraControls;
 
     private readonly CancellationTokenSource shutdownSource;
     private readonly CancellationToken shutdownToken;
@@ -35,17 +38,20 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
 
     public SocketIOMacroBoardClient(
         IPEndPoint ipEndPoint,
-        GridKeyLayout keys
+        BoardLayout layout,
+        bool hostKnowsExtraControls
     )
     {
         ArgumentNullException.ThrowIfNull(ipEndPoint);
-        ArgumentNullException.ThrowIfNull(keys);
+        ArgumentNullException.ThrowIfNull(layout);
 
         this.ipEndPoint = ipEndPoint;
-        Keys = keys;
+        this.layout = layout;
+        this.hostKnowsExtraControls = hostKnowsExtraControls;
 
-        keyBitmapSendRequested = new bool[keys.Count];
-        keyBitmaps = new KeyBitmap[keys.Count];
+        // One entry per display. The displays of the keys come first.
+        keyBitmapSendRequested = new bool[layout.Displays.Count];
+        keyBitmaps = new KeyBitmap[layout.Displays.Count];
 
         shutdownSource = new CancellationTokenSource();
         shutdownToken = shutdownSource.Token;
@@ -55,9 +61,16 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
     }
 
     public event EventHandler<KeyEventArgs>? KeyStateChanged;
+    public event EventHandler<ButtonEventArgs>? ButtonStateChanged;
+    public event EventHandler<DialEventArgs>? DialRotated;
+    public event EventHandler<TouchEventArgs>? Touched;
     public event EventHandler<ConnectionEventArgs>? ConnectionStateChanged;
 
-    public IKeyLayout Keys { get; }
+    public IKeyLayout Keys => layout.Keys;
+    public IReadOnlyList<DisplayInfo> Displays => layout.Displays;
+    public IReadOnlyList<ButtonInfo> Buttons => layout.Buttons;
+    public IReadOnlyList<DialInfo> Dials => layout.Dials;
+    public IReadOnlyList<TouchSurfaceInfo> TouchSurfaces => layout.TouchSurfaces;
     public bool IsConnected { get; private set; }
 
     /// <inheritdoc/>
@@ -79,10 +92,21 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
 
     public void SetKeyBitmap(int keyId, KeyBitmap bitmapData)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(keyId);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(keyId, Keys.Count);
+
+        SetDisplayBitmap(keyId, bitmapData);
+    }
+
+    public void SetDisplayBitmap(int displayId, KeyBitmap bitmap)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(displayId);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(displayId, keyBitmaps.Length);
+
         lock (keyBitmapSync)
         {
-            keyBitmaps[keyId] = bitmapData;
-            keyBitmapSendRequested[keyId] = true;
+            keyBitmaps[displayId] = bitmap;
+            keyBitmapSendRequested[displayId] = true;
         }
 
         writeTrigger.Set();
@@ -159,7 +183,15 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
 
                     tcpClient?.Dispose();
                     tcpClient = null;
-                    tcpClient = await TcpClientBinaryIO.ConnectAsync(ipEndPoint);
+                    var newClient = await TcpClientBinaryIO.ConnectAsync(ipEndPoint);
+
+                    if (hostKnowsExtraControls)
+                    {
+                        // Nobody else can write to the new connection before it is published below.
+                        await newClient.Writer.WriteAsync((byte)PackageType.Hello);
+                    }
+
+                    tcpClient = newClient;
 
                     SetConnectionStateAndRaiseEvent(tcpClient?.Client?.Connected == true);
                     return;
@@ -266,7 +298,9 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
                             // FIX: get rid of array copy.
                             var data = ((IKeyBitmapDataAccess)sendingBitmap).GetData().ToArray();
 
-                            await tcpClient.Writer.WriteAsync((byte)PackageType.SetKeyImage);
+                            var packageType = i < Keys.Count ? PackageType.SetKeyImage : PackageType.SetDisplayImage;
+
+                            await tcpClient.Writer.WriteAsync((byte)packageType);
                             await tcpClient.Writer.WriteAsync((ushort)i);
                             await tcpClient.Writer.WriteAsync((ushort)sendingBitmap.Width);
                             await tcpClient.Writer.WriteAsync((ushort)sendingBitmap.Height);
@@ -337,7 +371,48 @@ internal sealed class SocketIOMacroBoardClient : IMacroBoard
                             var keyId = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
                             var isDown = await tcpClient.Reader.ReadBooleanAsync(shutdownToken);
 
-                            KeyStateChanged?.Invoke(this, new KeyEventArgs(keyId, isDown));
+                            if (keyId < Keys.Count)
+                            {
+                                KeyStateChanged?.Invoke(this, new KeyEventArgs(keyId, isDown));
+                                ButtonStateChanged?.Invoke(this, new ButtonEventArgs(keyId, isDown));
+                            }
+                        }
+                        else if (packageType == PackageType.ButtonStateChange)
+                        {
+                            var buttonId = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var isDown = await tcpClient.Reader.ReadBooleanAsync(shutdownToken);
+
+                            if (buttonId >= Keys.Count && buttonId < Buttons.Count)
+                            {
+                                ButtonStateChanged?.Invoke(this, new ButtonEventArgs(buttonId, isDown));
+                            }
+                        }
+                        else if (packageType == PackageType.DialRotation)
+                        {
+                            var dialId = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var steps = (int)await tcpClient.Reader.ReadInt16Async(shutdownToken);
+
+                            if (dialId < Dials.Count && steps != 0)
+                            {
+                                DialRotated?.Invoke(this, new DialEventArgs(dialId, steps, Dials[dialId].StepsPerTurn));
+                            }
+                        }
+                        else if (packageType == PackageType.Touch)
+                        {
+                            var touchSurfaceId = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var gesture = (TouchGesture)await tcpClient.Reader.ReadByteAsync(shutdownToken);
+                            var x = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var y = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var endX = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+                            var endY = (int)await tcpClient.Reader.ReadUInt16Async(shutdownToken);
+
+                            if (touchSurfaceId < TouchSurfaces.Count && Enum.IsDefined(gesture))
+                            {
+                                Touched?.Invoke(
+                                    this,
+                                    new TouchEventArgs(touchSurfaceId, gesture, new OmbPoint(x, y), new OmbPoint(endX, endY))
+                                );
+                            }
                         }
                     }
                 }

@@ -87,6 +87,12 @@ NuGet: [`StreamDeckSharp`](https://www.nuget.org/packages/StreamDeckSharp/)
 | [Stream Deck](https://www.elgato.com/de/gaming/stream-deck) _(MK2)_   | 5 x 3       |
 | [Stream Deck XL](https://www.elgato.com/ww/de/p/stream-deck-xl)       | 8 x 4       |
 | [Stream Deck Mini](https://www.elgato.com/de/gaming/stream-deck-mini) | 3 x 2       |
+| Stream Deck + ¹                                                       | 4 x 2, touch strip, 4 dials |
+| Stream Deck + XL ¹                                                    | 9 x 4, touch strip, 6 dials |
+| Stream Deck Neo ¹                                                     | 4 x 2, info screen, 2 touch buttons |
+| Stream Deck Module 6 ¹, Module 15 ¹                                   | 3 x 2, 5 x 3 |
+
+¹ Implemented from Elgato's documentation and not yet tested with real hardware. If you own one, please tell us on GitHub whether it works.
 
 Keep in mind that Elgato sometimes releases new revisions of their devices with different PIDs (USB product IDs) which might break compatibility. If you have a device like that, please open an issue on GitHub with the new PID.
 

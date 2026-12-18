@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using OpenMacroBoard.SDK;
 using StreamDeckSharp.Internals;
+using StreamDeckSharp.Internals.HidComDriver;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -26,7 +27,7 @@ public class StreamDeckJpegEncoderTests
 
         using var log = new StringWriter();
         var hid = new FakeStreamDeckHid(log, hardware);
-        using var board = new BasicHidClient(hid, hardware.Keys, hardware.Driver, encoder);
+        using var board = new BasicHidClient(hid, hardware.Layout, hardware.Driver, encoder);
 
         // Act
         board.SetKeyBitmap(0, KeyBitmap.Create.FromRgb(0xFF, 0, 0));
@@ -48,7 +49,7 @@ public class StreamDeckJpegEncoderTests
 
         using var log = new StringWriter();
         var hid = new FakeStreamDeckHid(log, hardware);
-        using var board = new BasicHidClient(hid, hardware.Keys, hardware.Driver, encoder);
+        using var board = new BasicHidClient(hid, hardware.Layout, hardware.Driver, encoder);
 
         // Act
         board.SetKeyBitmap(0, KeyBitmap.Create.FromRgb(0xFF, 0, 0));
@@ -76,12 +77,23 @@ public class StreamDeckJpegEncoderTests
 
         var decodedPixels = GetData(decoded);
 
-        // The devices show the image upside down, so the payload is rotated by 180 degrees.
-        var errorRotated = MeanAbsoluteDifference(decodedPixels, GetData(source.Rotate180()));
-        var errorNotRotated = MeanAbsoluteDifference(decodedPixels, GetData(source));
+        // Most devices show the image upside down, some sideways and some as it is.
+        // The payload has to be turned the way the driver of the device says, and no other way.
+        var rotation = ((HidComDriverStreamDeckJpeg)hardware.Driver).Rotation;
 
-        errorRotated.Should().BeLessThan(8.0);
-        errorNotRotated.Should().BeGreaterThan(40.0);
+        foreach (var candidate in Enum.GetValues<ImageRotation>())
+        {
+            var error = MeanAbsoluteDifference(decodedPixels, GetData(Rotate(source, candidate)));
+
+            if (candidate == rotation)
+            {
+                error.Should().BeLessThan(8.0, "the payload is rotated by {0}", rotation);
+            }
+            else
+            {
+                error.Should().BeGreaterThan(40.0, "the payload is not rotated by {0}", candidate);
+            }
+        }
     }
 
     /// <summary>
@@ -112,6 +124,18 @@ public class StreamDeckJpegEncoderTests
         }
 
         return KeyBitmap.Create.FromBgr24Array(size, size, pixels);
+    }
+
+    private static KeyBitmap Rotate(KeyBitmap bitmap, ImageRotation rotation)
+    {
+        return rotation switch
+        {
+            ImageRotation.None => bitmap,
+            ImageRotation.Rotate90 => bitmap.Rotate90(),
+            ImageRotation.Rotate180 => bitmap.Rotate180(),
+            ImageRotation.Rotate270 => bitmap.Rotate270(),
+            _ => throw new ArgumentOutOfRangeException(nameof(rotation)),
+        };
     }
 
     private static byte[] GetData(KeyBitmap bitmap)

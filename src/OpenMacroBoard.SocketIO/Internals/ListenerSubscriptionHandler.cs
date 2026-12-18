@@ -57,7 +57,8 @@ internal sealed class ListenerSubscriptionHandler : IDisposable
                     var devRef = new SocketIODeviceReference(
                         deviceName,
                         beaconInfo.BeaconLocation.Address,
-                        keyLayout
+                        CreateLayout(keyLayout, beaconInfo.MetaData.Extras),
+                        beaconInfo.MetaData.MetaVersion >= 2
                     );
 
                     var currentStatus = new CurrentDeviceState(devRef)
@@ -97,6 +98,24 @@ internal sealed class ListenerSubscriptionHandler : IDisposable
 
             observer.OnCompleted();
             Disposed = true;
+        }
+    }
+
+    private static BoardLayout CreateLayout(GridKeyLayout keys, ExtraControlDetails? extras)
+    {
+        if (extras is null)
+        {
+            return BoardLayout.FromKeys(keys);
+        }
+
+        try
+        {
+            return extras.CreateLayout(keys);
+        }
+        catch (ArgumentException)
+        {
+            // A description this version does not understand: the keys still work.
+            return BoardLayout.FromKeys(keys);
         }
     }
 

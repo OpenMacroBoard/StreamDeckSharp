@@ -7,6 +7,10 @@
     {
       UsbVendorId: 4057,
       UsbProductId: 144
+    },
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 179
     }
   ],
   DeviceName: Stream Deck Mini,

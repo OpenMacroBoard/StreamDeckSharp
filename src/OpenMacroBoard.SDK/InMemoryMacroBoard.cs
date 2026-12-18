@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 namespace OpenMacroBoard.SDK;
 
 /// <summary>
 /// A macro board that only exists in memory. It remembers what an application does with it
-/// (key images, brightness) and lets code press its keys.
+/// (images, brightness) and lets code press its keys and buttons, turn its dials and touch it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -26,8 +27,9 @@ namespace OpenMacroBoard.SDK;
 public sealed class InMemoryMacroBoard : IMacroBoard
 {
     private readonly Lock gate = new();
-    private readonly KeyBitmap[] keyBitmaps;
-    private readonly bool[] keyStates;
+    private readonly BoardLayout layout;
+    private readonly KeyBitmap[] displayBitmaps;
+    private readonly bool[] buttonStates;
 
     private bool isConnected = true;
 
@@ -36,18 +38,37 @@ public sealed class InMemoryMacroBoard : IMacroBoard
     /// </summary>
     /// <param name="keys">The keys of the board, for example a <see cref="GridKeyLayout"/>.</param>
     public InMemoryMacroBoard(IKeyLayout keys)
+        : this(BoardLayout.FromKeys(keys))
     {
-        ArgumentNullException.ThrowIfNull(keys);
+    }
 
-        Keys = keys;
-        keyBitmaps = new KeyBitmap[keys.Count];
-        keyStates = new bool[keys.Count];
+    /// <summary>
+    /// Initializes a new instance of the <see cref="InMemoryMacroBoard"/> class for a board
+    /// that has more than keys.
+    /// </summary>
+    /// <param name="layout">Everything the board has, see <see cref="BoardLayoutBuilder"/>.</param>
+    public InMemoryMacroBoard(BoardLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
 
-        Array.Fill(keyBitmaps, KeyBitmap.Black);
+        this.layout = layout;
+        displayBitmaps = new KeyBitmap[layout.Displays.Count];
+        buttonStates = new bool[layout.Buttons.Count];
+
+        Array.Fill(displayBitmaps, KeyBitmap.Black);
     }
 
     /// <inheritdoc/>
     public event EventHandler<KeyEventArgs>? KeyStateChanged;
+
+    /// <inheritdoc/>
+    public event EventHandler<ButtonEventArgs>? ButtonStateChanged;
+
+    /// <inheritdoc/>
+    public event EventHandler<DialEventArgs>? DialRotated;
+
+    /// <inheritdoc/>
+    public event EventHandler<TouchEventArgs>? Touched;
 
     /// <inheritdoc/>
     public event EventHandler<ConnectionEventArgs>? ConnectionStateChanged;
@@ -58,12 +79,30 @@ public sealed class InMemoryMacroBoard : IMacroBoard
     public event EventHandler<KeyBitmapChangedEventArgs>? KeyBitmapChanged;
 
     /// <summary>
+    /// Is raised after the image of a display was set, also if the same image was set again.
+    /// For the display of a key it is raised in addition to <see cref="KeyBitmapChanged"/>.
+    /// </summary>
+    public event EventHandler<DisplayBitmapChangedEventArgs>? DisplayBitmapChanged;
+
+    /// <summary>
     /// Is raised after the brightness was set, also if the same value was set again.
     /// </summary>
     public event EventHandler? BrightnessChanged;
 
     /// <inheritdoc/>
-    public IKeyLayout Keys { get; }
+    public IKeyLayout Keys => layout.Keys;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<DisplayInfo> Displays => layout.Displays;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<ButtonInfo> Buttons => layout.Buttons;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<DialInfo> Dials => layout.Dials;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<TouchSurfaceInfo> TouchSurfaces => layout.TouchSurfaces;
 
     /// <summary>
     /// Gets or sets a value indicating whether the board is connected. Set it to simulate
@@ -71,8 +110,8 @@ public sealed class InMemoryMacroBoard : IMacroBoard
     /// </summary>
     /// <remarks>
     /// <para>
-    /// While the board is not connected, images, brightness and key presses are ignored.
-    /// Disconnecting releases all keys without raising <see cref="KeyStateChanged"/>, and
+    /// While the board is not connected, images, brightness and input (keys, buttons, dials,
+    /// touch) are ignored. Disconnecting releases all buttons without raising an event, and
     /// connecting again shows the logo, like a device that was plugged in.
     /// </para>
     /// </remarks>
@@ -103,7 +142,7 @@ public sealed class InMemoryMacroBoard : IMacroBoard
                 }
                 else
                 {
-                    Array.Clear(keyStates);
+                    Array.Clear(buttonStates);
                 }
 
                 ConnectionStateChanged?.Invoke(this, new ConnectionEventArgs(value));
@@ -131,7 +170,7 @@ public sealed class InMemoryMacroBoard : IMacroBoard
 
     /// <summary>
     /// Gets a value indicating whether the board shows its logo: at the start and after
-    /// <see cref="ShowLogo"/>, until the first key image is set.
+    /// <see cref="ShowLogo"/>, until the first image is set.
     /// </summary>
     public bool IsLogoShown
     {
@@ -198,6 +237,13 @@ public sealed class InMemoryMacroBoard : IMacroBoard
     public void SetKeyBitmap(int keyId, KeyBitmap bitmapData)
     {
         ThrowIfNoKey(keyId);
+        SetDisplayBitmap(keyId, bitmapData);
+    }
+
+    /// <inheritdoc/>
+    public void SetDisplayBitmap(int displayId, KeyBitmap bitmap)
+    {
+        ThrowIfNotIn(displayId, displayBitmaps.Length, nameof(displayId));
 
         lock (gate)
         {
@@ -209,14 +255,14 @@ public sealed class InMemoryMacroBoard : IMacroBoard
             }
 
             IsLogoShown = false;
-            keyBitmaps[keyId] = bitmapData ?? KeyBitmap.Black;
-            KeyBitmapChanged?.Invoke(this, new KeyBitmapChangedEventArgs(keyId));
+            displayBitmaps[displayId] = bitmap ?? KeyBitmap.Black;
+            RaiseBitmapChanged(displayId);
         }
     }
 
     /// <summary>
-    /// Shows the logo. This board has no logo image: all keys become black and
-    /// <see cref="IsLogoShown"/> is <see langword="true"/> until the next key image is set.
+    /// Shows the logo. This board has no logo image: all displays become black and
+    /// <see cref="IsLogoShown"/> is <see langword="true"/> until the next image is set.
     /// </summary>
     public void ShowLogo()
     {
@@ -257,7 +303,23 @@ public sealed class InMemoryMacroBoard : IMacroBoard
 
         lock (gate)
         {
-            return keyBitmaps[keyId];
+            return displayBitmaps[keyId];
+        }
+    }
+
+    /// <summary>
+    /// Gets the image a display shows: the one that was set last, in the size it was set with.
+    /// A display that never got an image, or that is covered by the logo, is black.
+    /// </summary>
+    /// <param name="displayId">The index of the display.</param>
+    /// <returns>The image of the display.</returns>
+    public KeyBitmap GetDisplayBitmap(int displayId)
+    {
+        ThrowIfNotIn(displayId, displayBitmaps.Length, nameof(displayId));
+
+        lock (gate)
+        {
+            return displayBitmaps[displayId];
         }
     }
 
@@ -272,29 +334,121 @@ public sealed class InMemoryMacroBoard : IMacroBoard
 
         lock (gate)
         {
-            return keyStates[keyId];
+            return buttonStates[keyId];
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a button is held down at the moment.
+    /// </summary>
+    /// <param name="buttonId">The index of the button.</param>
+    /// <returns><see langword="true"/> if the button is down.</returns>
+    public bool IsButtonDown(int buttonId)
+    {
+        ThrowIfNotIn(buttonId, buttonStates.Length, nameof(buttonId));
+
+        lock (gate)
+        {
+            return buttonStates[buttonId];
         }
     }
 
     /// <summary>
     /// Presses or releases a key, like a finger on the device. Raises
-    /// <see cref="KeyStateChanged"/> if that changes the state of the key.
+    /// <see cref="KeyStateChanged"/> and <see cref="ButtonStateChanged"/> if that changes the
+    /// state of the key.
     /// </summary>
     /// <param name="keyId">The index of the key.</param>
     /// <param name="isDown"><see langword="true"/> to press the key, <see langword="false"/> to release it.</param>
     public void SetKeyState(int keyId, bool isDown)
     {
         ThrowIfNoKey(keyId);
+        SetButtonState(keyId, isDown);
+    }
+
+    /// <summary>
+    /// Presses or releases a button, like a finger on the device. Raises
+    /// <see cref="ButtonStateChanged"/> (and for a key <see cref="KeyStateChanged"/> first) if
+    /// that changes the state of the button.
+    /// </summary>
+    /// <param name="buttonId">The index of the button.</param>
+    /// <param name="isDown"><see langword="true"/> to press the button, <see langword="false"/> to release it.</param>
+    public void SetButtonState(int buttonId, bool isDown)
+    {
+        ThrowIfNotIn(buttonId, buttonStates.Length, nameof(buttonId));
 
         lock (gate)
         {
-            if (IsDisposed || !isConnected || keyStates[keyId] == isDown)
+            if (IsDisposed || !isConnected || buttonStates[buttonId] == isDown)
             {
                 return;
             }
 
-            keyStates[keyId] = isDown;
-            KeyStateChanged?.Invoke(this, new KeyEventArgs(keyId, isDown));
+            buttonStates[buttonId] = isDown;
+
+            if (buttonId < layout.Keys.Count)
+            {
+                KeyStateChanged?.Invoke(this, new KeyEventArgs(buttonId, isDown));
+            }
+
+            ButtonStateChanged?.Invoke(this, new ButtonEventArgs(buttonId, isDown));
+        }
+    }
+
+    /// <summary>
+    /// Turns a dial, like a hand on the device, and raises <see cref="DialRotated"/>.
+    /// </summary>
+    /// <param name="dialId">The index of the dial.</param>
+    /// <param name="steps">The number of steps, positive for clockwise. Zero does nothing.</param>
+    public void RotateDial(int dialId, int steps)
+    {
+        ThrowIfNotIn(dialId, layout.Dials.Count, nameof(dialId));
+
+        lock (gate)
+        {
+            if (IsDisposed || !isConnected || steps == 0)
+            {
+                return;
+            }
+
+            DialRotated?.Invoke(this, new DialEventArgs(dialId, steps, layout.Dials[dialId].StepsPerTurn));
+        }
+    }
+
+    /// <summary>
+    /// Touches a touch surface at one position, like a finger on the device, and raises <see cref="Touched"/>.
+    /// </summary>
+    /// <param name="touchSurfaceId">The index of the touch surface.</param>
+    /// <param name="gesture">The kind of touch.</param>
+    /// <param name="position">The position of the touch.</param>
+    public void Touch(int touchSurfaceId, TouchGesture gesture, OmbPoint position)
+    {
+        Touch(touchSurfaceId, gesture, position, position);
+    }
+
+    /// <summary>
+    /// Touches a touch surface, like a finger on the device, and raises <see cref="Touched"/>.
+    /// </summary>
+    /// <param name="touchSurfaceId">The index of the touch surface.</param>
+    /// <param name="gesture">The kind of touch.</param>
+    /// <param name="position">The position where the touch starts.</param>
+    /// <param name="endPosition">The position where the touch ends.</param>
+    public void Touch(int touchSurfaceId, TouchGesture gesture, OmbPoint position, OmbPoint endPosition)
+    {
+        ThrowIfNotIn(touchSurfaceId, layout.TouchSurfaces.Count, nameof(touchSurfaceId));
+
+        var size = layout.TouchSurfaces[touchSurfaceId].Size;
+        ThrowIfNotOn(position, size, nameof(position));
+        ThrowIfNotOn(endPosition, size, nameof(endPosition));
+
+        lock (gate)
+        {
+            if (IsDisposed || !isConnected)
+            {
+                return;
+            }
+
+            Touched?.Invoke(this, new TouchEventArgs(touchSurfaceId, gesture, position, endPosition));
         }
     }
 
@@ -310,20 +464,46 @@ public sealed class InMemoryMacroBoard : IMacroBoard
         }
     }
 
+    private static void ThrowIfNotIn(int index, int count, string parameterName)
+    {
+        if (index < 0 || index >= count)
+        {
+            throw new ArgumentOutOfRangeException(parameterName);
+        }
+    }
+
+    private static void ThrowIfNotOn(OmbPoint position, OmbSize size, string parameterName)
+    {
+        if (position.X < 0 || position.Y < 0 || position.X >= size.Width || position.Y >= size.Height)
+        {
+            throw new ArgumentOutOfRangeException(parameterName, "The position is outside of the touch surface.");
+        }
+    }
+
     private void ShowLogoCore()
     {
         IsLogoShown = true;
 
-        for (var keyId = 0; keyId < keyBitmaps.Length; keyId++)
+        for (var displayId = 0; displayId < displayBitmaps.Length; displayId++)
         {
-            keyBitmaps[keyId] = KeyBitmap.Black;
-            KeyBitmapChanged?.Invoke(this, new KeyBitmapChangedEventArgs(keyId));
+            displayBitmaps[displayId] = KeyBitmap.Black;
+            RaiseBitmapChanged(displayId);
         }
+    }
+
+    private void RaiseBitmapChanged(int displayId)
+    {
+        if (displayId < layout.Keys.Count)
+        {
+            KeyBitmapChanged?.Invoke(this, new KeyBitmapChangedEventArgs(displayId));
+        }
+
+        DisplayBitmapChanged?.Invoke(this, new DisplayBitmapChangedEventArgs(displayId));
     }
 
     private void ThrowIfNoKey(int keyId)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(keyId);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(keyId, keyBitmaps.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(keyId, layout.Keys.Count);
     }
 }

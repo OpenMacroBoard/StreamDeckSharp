@@ -59,7 +59,8 @@ public sealed class SocketIOMacroBoardHost : IDisposable
         var meta = new SocketIODeviceMetaData()
         {
             DeviceName = deviceName,
-            MetaVersion = 1,
+            MetaVersion = SocketIOConstants.MetaVersion,
+            Extras = ExtraControlDetails.FromBoard(macroBoard),
             Keys = new KeyDetails()
             {
                 CountX = macroBoard.Keys.CountX,

@@ -15,7 +15,7 @@ internal sealed class StreamDeckHidTestContext : IDisposable
 
         Log = new StringWriter();
         Hid = new FakeStreamDeckHid(Log, Hardware);
-        Board = new BasicHidClient(Hid, Hardware.Keys, Hardware.Driver, OmbJpegEncoder.Default);
+        Board = new BasicHidClient(Hid, Hardware.Layout, Hardware.Driver, OmbJpegEncoder.Default);
     }
 
     public TextWriter Log { get; }

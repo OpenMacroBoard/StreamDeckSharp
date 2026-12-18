@@ -6,10 +6,20 @@ I'm trying to keep it up to date, but I'm a lazy bastard - when in doubt - check
 ### Added
 - `StreamDeckOptions`: options for opening devices. `JpegEncoder` sets the JPEG encoder for devices that expect JPEG images (default: the built-in `OmbJpegEncoder` of `OpenMacroBoard.SDK`), `UseWriteCache` replaces the `useWriteCache` flags.
 - Overloads that take `StreamDeckOptions`: `StreamDeck.OpenDevice`, `StreamDeck.EnumerateDevices` and the constructor of `StreamDeckListener`.
+- Devices with more than keys, through the new members of `IMacroBoard` (`Displays`, `Buttons`, `Dials`, `TouchSurfaces`, `SetDisplayBitmap`, `ButtonStateChanged`, `DialRotated`, `Touched`; see the changelog of `OpenMacroBoard.SDK`). `Keys`, `SetKeyBitmap` and `KeyStateChanged` work as before on every device.
+- New devices, **implemented from Elgato's [Stream Deck HID API](https://docs.elgato.com/streamdeck/hid/) documentation and not yet tested with real hardware**. Please report on GitHub whether they work for you:
+  - `Hardware.StreamDeckPlus` (Stream Deck +): 4 x 2 keys, touch strip (display and touch surface, 800 x 100), 4 dials that can be pushed.
+  - `Hardware.StreamDeckPlusXL` (Stream Deck + XL): 9 x 4 keys, touch strip (1200 x 100), 6 dials that can be pushed.
+  - `Hardware.StreamDeckNeo` (Stream Deck Neo): 4 x 2 keys, info screen (display, 248 x 58), 2 touch sensors (buttons, each with a light that is a display of one pixel).
+  - `Hardware.StreamDeckModule6` (Stream Deck Module 6): 3 x 2 keys.
+  - The positions of these parts on the board (`Area`) and the gaps between the keys are estimates. The number of steps the dials report for a full turn (30) is not from the documentation and not measured.
+- New USB product IDs for known devices, from the same documentation (also untested): Stream Deck MK.2 with scissor keys (`0x00A5`), Stream Deck Module 15 (`0x00B9`), both as `Hardware.StreamDeckMK2`; Stream Deck Mini "Discord edition" (`0x00B3`) as `Hardware.StreamDeckMini`.
 
 ### Changed
 - StreamDeckSharp no longer depends on ImageSharp, directly or through `OpenMacroBoard.SDK`. Scaling, rotating and encoding (BMP and JPEG) are done with the dependency-free code of `OpenMacroBoard.SDK`. If your project used ImageSharp only because StreamDeckSharp brought it in, reference it yourself now. See [Migrating from the ImageSharp based API](doc/migrating-from-imagesharp.md).
 - Key bitmaps that do not have the key size of the device are scaled with a different algorithm than before, so their pixels can differ slightly. Bitmaps that already have the key size are sent unchanged, as before.
+- `SetKeyBitmap` throws `ArgumentOutOfRangeException` for a key ID the device does not have, before anything is sent. Before, the exception came from the key mapping and its type depended on the device.
+- **Breaking** (only for custom HID drivers): `IStreamDeckHidComDriver` has new members (`CreateLayout`, `ReadInputReport`, `GenerateDisplayPayload`, `GetDisplayMessages`). They have default implementations for devices that only have keys, so existing drivers keep compiling. `HidComDriverStreamDeckJpeg` has new settings for rotation, window, sensors and dials.
 - **Breaking** (only for custom HID drivers): `IStreamDeckHidComDriver.GeneratePayload` now takes a `KeyBitmap` and an `IJpegEncoder` instead of an ImageSharp image. To migrate, scale and rotate with the new `KeyBitmap` extension methods (`Resize`, `Rotate180`, ...) and encode with the given encoder. The helper class `HidComDriverExtensions` was removed.
 
 - **Breaking** (only for users of internals): the HID driver types (`IStreamDeckHidComDriver`, `HidComDriverStreamDeck`, `HidComDriverStreamDeckJpeg`, `HidComDriverStreamDeckMini`) moved from the namespace `StreamDeckSharp.Internals` to `StreamDeckSharp.Internals.HidComDriver`. This also changes the parameter type of `Hardware.RegisterNewHardware`. To migrate, add `using StreamDeckSharp.Internals.HidComDriver;`.

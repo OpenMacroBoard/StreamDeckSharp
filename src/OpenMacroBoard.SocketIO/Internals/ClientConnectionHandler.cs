@@ -1,6 +1,7 @@
 using OpenMacroBoard.SDK;
 using Overby.Extensions.AsyncBinaryReaderWriter;
 using System;
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Text;
@@ -14,8 +15,13 @@ internal sealed class ClientConnectionHandler : IDisposable
     private readonly IMacroBoard board;
     private readonly TcpClient client;
     private readonly CancellationToken cancellationToken;
-    private readonly ConcurrentQueue<(int, bool)> keyUpdates = new();
+    private readonly ConcurrentQueue<byte[]> outgoingPackages = new();
     private readonly AutoResetEvent keyUpdateEvent = new(false);
+
+    /// <summary>
+    /// Set when the client said hello: it understands the packages for buttons, dials and touches.
+    /// </summary>
+    private volatile bool clientKnowsExtraControls;
 
     public ClientConnectionHandler(
         IMacroBoard board,
@@ -30,7 +36,9 @@ internal sealed class ClientConnectionHandler : IDisposable
         this.client = client;
         this.cancellationToken = cancellationToken;
 
-        this.board.KeyStateChanged += Board_KeyStateChanged;
+        this.board.ButtonStateChanged += Board_ButtonStateChanged;
+        this.board.DialRotated += Board_DialRotated;
+        this.board.Touched += Board_Touched;
 
         this.cancellationToken.Register(() =>
         {
@@ -60,21 +68,12 @@ internal sealed class ClientConnectionHandler : IDisposable
         }
         finally
         {
-            board.KeyStateChanged -= Board_KeyStateChanged;
+            board.ButtonStateChanged -= Board_ButtonStateChanged;
+            board.DialRotated -= Board_DialRotated;
+            board.Touched -= Board_Touched;
             client.Dispose();
             keyUpdateEvent.Dispose();
         }
-    }
-
-    public void SendKeyUpdate(int keyId, bool isDown)
-    {
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return;
-        }
-
-        keyUpdates.Enqueue((keyId, isDown));
-        keyUpdateEvent.Set();
     }
 
     public void Dispose()
@@ -82,9 +81,80 @@ internal sealed class ClientConnectionHandler : IDisposable
         keyUpdateEvent.Dispose();
     }
 
-    private void Board_KeyStateChanged(object? sender, KeyEventArgs e)
+    private static void WriteUInt16(byte[] package, int offset, int value)
     {
-        SendKeyUpdate(e.Key, e.IsDown);
+        BinaryPrimitives.WriteUInt16LittleEndian(package.AsSpan(offset), (ushort)value);
+    }
+
+    private void Board_ButtonStateChanged(object? sender, ButtonEventArgs e)
+    {
+        // A key is a button too. Keys keep their own package, so older clients understand it.
+        var isKey = e.Button < board.Keys.Count;
+
+        if (!isKey && !clientKnowsExtraControls)
+        {
+            return;
+        }
+
+        var package = new byte[4];
+        package[0] = (byte)(isKey ? PackageType.KeyStateChange : PackageType.ButtonStateChange);
+        WriteUInt16(package, 1, e.Button);
+        package[3] = (byte)(e.IsDown ? 1 : 0);
+
+        Send(package);
+    }
+
+    private void Board_DialRotated(object? sender, DialEventArgs e)
+    {
+        if (!clientKnowsExtraControls)
+        {
+            return;
+        }
+
+        var package = new byte[5];
+        package[0] = (byte)PackageType.DialRotation;
+        WriteUInt16(package, 1, e.Dial);
+        BinaryPrimitives.WriteInt16LittleEndian(package.AsSpan(3), (short)Math.Clamp(e.Steps, short.MinValue, short.MaxValue));
+
+        Send(package);
+    }
+
+    private void Board_Touched(object? sender, TouchEventArgs e)
+    {
+        if (!clientKnowsExtraControls)
+        {
+            return;
+        }
+
+        var package = new byte[12];
+        package[0] = (byte)PackageType.Touch;
+        WriteUInt16(package, 1, e.TouchSurface);
+        package[3] = (byte)e.Gesture;
+        WriteUInt16(package, 4, e.Position.X);
+        WriteUInt16(package, 6, e.Position.Y);
+        WriteUInt16(package, 8, e.EndPosition.X);
+        WriteUInt16(package, 10, e.EndPosition.Y);
+
+        Send(package);
+    }
+
+    private void Send(byte[] package)
+    {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        outgoingPackages.Enqueue(package);
+
+        try
+        {
+            keyUpdateEvent.Set();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The connection ended meanwhile.
+        }
     }
 
     private async Task HandleOutGoingTrafficAsync()
@@ -96,11 +166,9 @@ internal sealed class ClientConnectionHandler : IDisposable
         {
             keyUpdateEvent.WaitOne();
 
-            while (keyUpdates.TryDequeue(out var result))
+            while (outgoingPackages.TryDequeue(out var package))
             {
-                await writer.WriteAsync((byte)PackageType.KeyStateChange);
-                await writer.WriteAsync((ushort)result.Item1);
-                await writer.WriteAsync(result.Item2);
+                await writer.WriteAsync(package);
             }
         }
     }
@@ -125,7 +193,11 @@ internal sealed class ClientConnectionHandler : IDisposable
                 {
                     board.ShowLogo();
                 }
-                else if (packageType == PackageType.SetKeyImage)
+                else if (packageType == PackageType.Hello)
+                {
+                    clientKnowsExtraControls = true;
+                }
+                else if (packageType is PackageType.SetKeyImage or PackageType.SetDisplayImage)
                 {
                     var keyId = (int)(await reader.ReadUInt16Async());
                     var width = (int)(await reader.ReadUInt16Async());
@@ -140,7 +212,14 @@ internal sealed class ClientConnectionHandler : IDisposable
                         keyBitmap = KeyBitmap.Create.FromBgr24Array(width, height, data);
                     }
 
-                    board.SetKeyBitmap(keyId, keyBitmap);
+                    if (packageType == PackageType.SetKeyImage)
+                    {
+                        board.SetKeyBitmap(keyId, keyBitmap);
+                    }
+                    else if (keyId < board.Displays.Count)
+                    {
+                        board.SetDisplayBitmap(keyId, keyBitmap);
+                    }
                 }
             }
         }

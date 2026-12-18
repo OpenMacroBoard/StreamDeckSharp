@@ -7,7 +7,7 @@ namespace OpenMacroBoard.VirtualBoard;
 
 /// <summary>
 /// Adds the behaviour of a real device to the board in memory: it shows a logo until the
-/// first key image arrives.
+/// first image arrives.
 /// </summary>
 internal sealed class DecoratedVirtualBoard : MacroBoardAdapter
 {
@@ -29,13 +29,17 @@ internal sealed class DecoratedVirtualBoard : MacroBoardAdapter
     {
         lock (gate)
         {
-            if (isLogoShown)
-            {
-                nakedBoard.ClearKeys();
-                isLogoShown = false;
-            }
-
+            HideLogo();
             nakedBoard.SetKeyBitmap(keyId, bitmapData);
+        }
+    }
+
+    public override void SetDisplayBitmap(int displayId, KeyBitmap bitmap)
+    {
+        lock (gate)
+        {
+            HideLogo();
+            nakedBoard.SetDisplayBitmap(displayId, bitmap);
         }
     }
 
@@ -59,5 +63,20 @@ internal sealed class DecoratedVirtualBoard : MacroBoardAdapter
 
             isLogoShown = true;
         }
+    }
+
+    private void HideLogo()
+    {
+        if (!isLogoShown)
+        {
+            return;
+        }
+
+        for (var displayId = 0; displayId < nakedBoard.Displays.Count; displayId++)
+        {
+            nakedBoard.SetDisplayBitmap(displayId, KeyBitmap.Black);
+        }
+
+        isLogoShown = false;
     }
 }
