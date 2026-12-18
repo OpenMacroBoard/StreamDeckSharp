@@ -17,6 +17,8 @@ Two examples are for boards with more than keys (dials, touch strips, info scree
     [USBPcap](https://desowin.org/usbpcap/) installed and administrator rights, on Linux with root rights
     (it reads the kernel's USB monitor `usbmon`, no other tool is needed, and offers to start itself again
     with `sudo`). Elsewhere, start your own capture when it asks for it.
+  - After a recording it offers another one (a new folder each), so several recordings need only one start
+    and the rights only once.
   - The Elgato software does not exist for Linux, so on Linux there is only the run with this library.
   - `--tasks 3,5-7` runs only some tasks, `--virtual` tries the guide with any board (also the virtual board)
     without recording, `--filter-capture out.pcap in.pcap` reduces a capture made by hand (USBPcap, or

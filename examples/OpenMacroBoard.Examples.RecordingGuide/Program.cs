@@ -17,7 +17,8 @@ namespace OpenMacroBoard.Examples.RecordingGuide;
 /// program only says what to do.</para>
 /// <para>On Windows with USBPcap installed and on Linux (kernel module usbmon) the program
 /// records by itself. The result is a folder with the capture, a log (what happened when,
-/// what the user answered) and notes for whoever analyses it.</para>
+/// what the user answered) and notes for whoever analyses it. After a recording the program
+/// offers another one, each in a folder of its own.</para>
 /// <para>Options: <c>--mode library|elgato</c>, <c>--tasks 3,5-7</c>, <c>--no-capture</c>,
 /// <c>--console-answers</c>, <c>--virtual</c> (try the guide with any board, no capture),
 /// <c>--usbmon-device /dev/usbmon2</c> (Linux: record one USB bus instead of all),
@@ -74,8 +75,8 @@ internal static class Program
         }
 
         var isVirtual = args.Contains("--virtual");
-        var mode = ReadOption(args, "--mode") ?? AskMode();
-        var isElgato = mode == "elgato";
+        var modeOption = ReadOption(args, "--mode");
+        var mode = modeOption ?? AskMode();
 
         // A recording together with --virtual is only for trying the recording itself.
         var usbmonDevice = ReadOption(args, "--usbmon-device");
@@ -87,6 +88,39 @@ internal static class Program
             return exitCode.Value;
         }
 
+        // One start of the program can make several recordings, so the rights for recording
+        // have to be given only once.
+        while (true)
+        {
+            Record(args, mode, isVirtual, startCapture);
+
+            Console.WriteLine();
+
+            if (!isVirtual)
+            {
+                Console.WriteLine("You can unplug the Stream Deck now.");
+            }
+
+            Console.Write("Another recording? Y = yes (a new folder), N = quit: ");
+
+            var wantsAnother = ReadYesNo();
+
+            if (!wantsAnother)
+            {
+                return 0;
+            }
+
+            Console.WriteLine();
+            mode = modeOption ?? AskMode();
+        }
+    }
+
+    /// <summary>
+    /// Makes one recording: a folder of its own with log, notes, images and capture.
+    /// </summary>
+    private static void Record(string[] args, string mode, bool isVirtual, Func<string, RunLog, IUsbCapture> startCapture)
+    {
+        var isElgato = mode == "elgato";
         var folder = Path.GetFullPath(Path.Combine("recordings", $"{DateTime.Now:yyyyMMdd-HHmmss}-{mode}"));
         Directory.CreateDirectory(folder);
 
@@ -153,8 +187,6 @@ internal static class Program
         {
             Console.WriteLine("Stop your own USB capture now and put the file into that folder.");
         }
-
-        return 0;
     }
 
     private static int FilterCapture(string[] args)
