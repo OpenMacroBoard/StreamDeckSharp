@@ -123,8 +123,9 @@ public static class Hardware
             );
 
         // The devices below were implemented from Elgato's HID documentation
-        // (https://docs.elgato.com/streamdeck/hid/) without a device to test with.
-        // Positions and gaps are estimates, and the transfer speed is limited to be safe.
+        // (https://docs.elgato.com/streamdeck/hid/). Only the Stream Deck + was checked with
+        // a device since (see doc/DeviceDetails.md and the folder recordings). Positions and
+        // gaps are estimates for all of them, and the transfer speed is limited to be safe.
 
         // .-----------------.
         // | Stream Deck Neo |

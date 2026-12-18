@@ -34,6 +34,7 @@
     <ProjectReference Include="..\OpenMacroBoard.Meta.TestUtils\OpenMacroBoard.Meta.TestUtils.csproj" />
     <ProjectReference Include="..\..\src\OpenMacroBoard.SDK\OpenMacroBoard.SDK.csproj" />
     <ProjectReference Include="..\..\src\StreamDeckSharp\StreamDeckSharp.csproj" />
+    <ProjectReference Include="..\..\tools\StreamDeckSharp.CaptureTool\StreamDeckSharp.CaptureTool.csproj" />
   </ItemGroup>
 
 </Project>
