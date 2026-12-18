@@ -94,7 +94,7 @@ public abstract class MacroBoardAdapter : IMacroBoard
     /// <inheritdoc/>
     public string GetSerialNumber()
     {
-        return macroBoard.GetFirmwareVersion();
+        return macroBoard.GetSerialNumber();
     }
 
     /// <summary>

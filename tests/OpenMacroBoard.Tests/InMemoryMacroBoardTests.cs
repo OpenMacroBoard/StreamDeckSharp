@@ -175,6 +175,21 @@ public class InMemoryMacroBoardTests
     }
 
     [Fact]
+    public void AdaptersPassFirmwareVersionAndSerialNumberThrough()
+    {
+        using var board = new InMemoryMacroBoard(new GridKeyLayout(1, 1, 72, 10))
+        {
+            FirmwareVersion = "1.2.3",
+            SerialNumber = "ABC",
+        };
+
+        using var wrapped = board.WithDisconnectReplay();
+
+        wrapped.GetFirmwareVersion().Should().Be("1.2.3");
+        wrapped.GetSerialNumber().Should().Be("ABC");
+    }
+
+    [Fact]
     public void AfterDisposeSendingThrowsButReadingWorks()
     {
         var board = CreateBoard();
