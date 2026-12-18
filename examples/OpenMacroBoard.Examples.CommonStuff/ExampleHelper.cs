@@ -82,6 +82,20 @@ public static class ExampleHelper
 
     public static IMacroBoard OpenBoard(Predicate<IDeviceReference> boardSelector)
     {
+        var device = OpenPlainBoard(boardSelector)
+            .WithDisconnectReplay()
+            .WithButtonPressEffect();
+
+        device.SetBrightness(100);
+        return device;
+    }
+
+    /// <summary>
+    /// Lets the user select a board and opens it as it is: without the press effect and
+    /// without anything else that writes to the device on its own.
+    /// </summary>
+    public static IMacroBoard OpenPlainBoard(Predicate<IDeviceReference> boardSelector)
+    {
         using var ctx = DeviceContext.Create()
             .AddListener<StreamDeckListener>()
             .AddListener<SocketIOBoardListener>()
@@ -134,13 +148,7 @@ public static class ExampleHelper
                 }
 
                 Console.Clear();
-
-                var device = board
-                    .WithDisconnectReplay()
-                    .WithButtonPressEffect();
-
-                device.SetBrightness(100);
-                return device;
+                return board;
             }
         }
     }
@@ -176,7 +184,7 @@ public static class ExampleHelper
         Console.SetCursorPosition(0, 0);
 
         var text = "Select a device: ";
-        Console.Write(text.PadRight(Console.BufferWidth - 1));
+        Console.Write(text.PadRight(Math.Max(0, Console.BufferWidth - 1)));
         Console.SetCursorPosition(0, 0);
         Console.Write(text);
     }
