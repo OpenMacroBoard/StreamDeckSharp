@@ -81,12 +81,12 @@ public sealed class StreamDeckListener :
             // we calculate the difference ourselves.
             var currentDevices = DeviceList.Local
                 .GetStreamDecks(options)
-                .ToDictionary(s => s.DevicePath, s => s);
+                .ToDictionary(s => DevicePathIdentity.Of(s.DevicePath), s => s);
 
             // update connection states of known devices
             foreach (var knownDevice in knownDevices)
             {
-                knownDevice.Connected = currentDevices.ContainsKey(knownDevice.DeviceReference.DevicePath);
+                knownDevice.Connected = currentDevices.ContainsKey(DevicePathIdentity.Of(knownDevice.DeviceReference.DevicePath));
             }
 
             // add new devices

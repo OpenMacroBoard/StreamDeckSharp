@@ -99,7 +99,10 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
 
     public bool ReadFeatureData(byte id, out byte[] data)
     {
-        data = new byte[FeatureReportLength];
+        // On Linux one byte more is read, see RemoveDoubledReportId.
+        var offset = OperatingSystem.IsLinux() ? 1 : 0;
+
+        data = new byte[FeatureReportLength + offset];
         data[0] = id;
 
         var targetStream = dStream;
@@ -115,6 +118,12 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
             {
                 throttle?.MeasureAndBlock(data.Length);
                 targetStream.GetFeature(data);
+
+                if (offset > 0)
+                {
+                    data = RemoveDoubledReportId(data);
+                }
+
                 return true;
             }
         }
@@ -183,6 +192,30 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
             DisposeConnection();
             return false;
         }
+    }
+
+    /// <summary>
+    /// Corrects a feature report that was read with HidSharp on Linux into a buffer that is
+    /// one byte longer than the report.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// HidSharp 2.6.4 reads the report to the second byte of the buffer there, so the report ID
+    /// is in the buffer twice and, with a buffer in the size of the report, the last byte of
+    /// the report is missing (seen in recordings/20261218-180907-library-stream-deck-plus: the
+    /// serial number started with the length byte of the report). The doubled report ID is
+    /// what this looks for, so a version of HidSharp without that error keeps working: its
+    /// report starts at the first byte and is returned as it is. Only a report whose first
+    /// byte of data equals its report ID would be read wrong then, which none of the reports
+    /// of the known devices is.
+    /// </para>
+    /// </remarks>
+    /// <param name="buffer">The buffer that was given to HidSharp: the report ID and one byte more than the report has.</param>
+    /// <returns>The report, starting with its report ID.</returns>
+    internal static byte[] RemoveDoubledReportId(byte[] buffer)
+    {
+        var start = buffer.Length > 1 && buffer[1] == buffer[0] ? 1 : 0;
+        return buffer.AsSpan(start, buffer.Length - 1).ToArray();
     }
 
     private static bool IsConnectionError(Exception ex)
@@ -259,7 +292,7 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
     {
         var device = DeviceList.Local
             .GetHidDevices()
-            .FirstOrDefault(d => d.DevicePath == devicePath);
+            .FirstOrDefault(d => DevicePathIdentity.AreSameDevice(d.DevicePath, devicePath));
 
         var deviceFound = device != null;
         var deviceActive = dStream != null;

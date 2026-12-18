@@ -1,4 +1,5 @@
 using OpenMacroBoard.SDK;
+using StreamDeckSharp.Internals;
 
 namespace StreamDeckSharp;
 
@@ -54,7 +55,7 @@ public sealed class StreamDeckDeviceReference : IDeviceReference
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return DevicePath.GetHashCode();
+        return DevicePathIdentity.Of(DevicePath).GetHashCode();
     }
 
     /// <inheritdoc/>
@@ -75,7 +76,7 @@ public sealed class StreamDeckDeviceReference : IDeviceReference
             return false;
         }
 
-        if (other.DevicePath != DevicePath)
+        if (!DevicePathIdentity.AreSameDevice(other.DevicePath, DevicePath))
         {
             return false;
         }
