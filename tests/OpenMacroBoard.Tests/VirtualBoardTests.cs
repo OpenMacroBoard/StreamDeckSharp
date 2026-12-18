@@ -349,7 +349,10 @@ public class VirtualBoardTests
         var events = new BlockingCollection<string>();
         board.KeyStateChanged += (_, e) => events.Add($"key {e.Key} {e.IsDown}");
         board.ButtonStateChanged += (_, e) => events.Add($"button {e.Button} {e.IsDown}");
-        board.DialRotated += (_, e) => events.Add($"dial {e.Dial} {e.Steps} {e.Turns:0.00}");
+        // Invariant, so that the turns are "-0.10" on every machine and not "-0,10" on a German one.
+        board.DialRotated += (_, e) => events.Add(
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"dial {e.Dial} {e.Steps} {e.Turns:0.00}")
+        );
 
         board.Touched += (_, e) => events.Add(
             $"touch {e.TouchSurface} {e.Gesture} {e.Position.X},{e.Position.Y} {e.EndPosition.X},{e.EndPosition.Y}"
