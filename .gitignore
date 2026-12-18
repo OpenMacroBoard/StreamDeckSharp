@@ -1,1 +1,7 @@
 /output/
+
+# Visual Studio cache/options directory
+.vs/
+
+# Results of dotnet test
+/TestResults/
