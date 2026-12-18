@@ -17,3 +17,6 @@
 *.ico binary
 *.ppm binary
 *.rgba binary
+
+# USB captures of the recordings.
+*.pcap binary
