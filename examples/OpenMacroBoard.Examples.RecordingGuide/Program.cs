@@ -36,6 +36,10 @@ internal static class Program
           of tasks). `kind` says what the line is: `sent` (the library was asked to send this,
           and the call had returned), `event` (what the library reported), `instruction`,
           `answer`, `picked-key`, `result` (what a task concluded), `task-start`, `task-end`.
+        - `task-retry`: the user asked to start the task again (for example because they did
+          not look at the device in time). The `task-start` after it starts the task from its
+          beginning, so what the task sent before is in the capture once more. Believe the
+          last attempt: answers and results of the attempts before it are incomplete.
         - `capture.pcap`: the USB traffic, reduced to devices with Elgato's vendor ID 0x0FD9.
           The link type in the file header says which kind it is: 249 = USBPcap (recorded on
           Windows), 189 = Linux usbmon with headers of 48 bytes (recorded on Linux; a request
@@ -74,6 +78,22 @@ internal static class Program
             return FilterCapture(args);
         }
 
+        // Ctrl+C must not leave the console in the soft color.
+        Console.CancelKeyPress += (_, _) => Screen.Reset();
+        Screen.Start();
+
+        try
+        {
+            return Guide(args);
+        }
+        finally
+        {
+            Screen.Reset();
+        }
+    }
+
+    private static int Guide(string[] args)
+    {
         var isVirtual = args.Contains("--virtual");
         var modeOption = ReadOption(args, "--mode");
         var mode = modeOption ?? AskMode();
@@ -101,7 +121,7 @@ internal static class Program
                 Console.WriteLine("You can unplug the Stream Deck now.");
             }
 
-            Console.Write("Another recording? Y = yes (a new folder), N = quit: ");
+            Screen.WriteBright("Another recording? Y = yes (a new folder), N = quit: ");
 
             var wantsAnother = ReadYesNo();
 
@@ -110,7 +130,7 @@ internal static class Program
                 return 0;
             }
 
-            Console.WriteLine();
+            Screen.Clear();
             mode = modeOption ?? AskMode();
         }
     }
@@ -185,7 +205,7 @@ internal static class Program
 
         if (capture is null && !isVirtual)
         {
-            Console.WriteLine("Stop your own USB capture now and put the file into that folder.");
+            Screen.WriteLineBright("Stop your own USB capture now and put the file into that folder.");
         }
     }
 
@@ -231,7 +251,7 @@ internal static class Program
         }
 
         Console.WriteLine("Recording the USB traffic needs administrator rights.");
-        Console.Write("Start again as administrator? Y = yes, N = go on without recording: ");
+        Screen.WriteBright("Start again as administrator? Y = yes, N = go on without recording: ");
 
         var restart = ReadYesNo();
 
@@ -265,7 +285,7 @@ internal static class Program
         }
 
         Console.WriteLine("Recording the USB traffic needs root rights (it reads the kernel's USB monitor).");
-        Console.Write("Start again with sudo? Y = yes, N = go on without recording: ");
+        Screen.WriteBright("Start again with sudo? Y = yes, N = go on without recording: ");
 
         var restart = ReadYesNo();
         var exitCode = restart ? UsbmonCapture.RunAgainWithSudo() ?? 1 : (int?)null;
@@ -295,10 +315,10 @@ internal static class Program
             return "library";
         }
 
-        Console.WriteLine("Who drives the device in this recording?");
+        Screen.WriteLineBright("Who drives the device in this recording?");
         Console.WriteLine("  1 = this library (the usual run)");
         Console.WriteLine("  2 = the Elgato software (this program only tells you what to do)");
-        Console.Write("Mode: ");
+        Screen.WriteBright("Mode: ");
 
         while (true)
         {
@@ -340,7 +360,7 @@ internal static class Program
     {
         if (isElgato)
         {
-            Console.WriteLine("Quit the Elgato software completely if it is running (icon next to the clock, Quit).");
+            Screen.WriteLineBright("Quit the Elgato software completely if it is running (icon next to the clock, Quit).");
         }
 
         WaitForDevices(0, "Unplug ALL Stream Decks.");
@@ -351,7 +371,7 @@ internal static class Program
         {
             Console.WriteLine("This program does not record by itself here. It can on Windows (with USBPcap from");
             Console.WriteLine("https://desowin.org/usbpcap/ and administrator rights) and on Linux (with root rights).");
-            Console.Write("Start your own USB capture now, then press Enter: ");
+            Screen.WriteBright("Start your own USB capture now, then press Enter: ");
             Console.ReadLine();
             log.Write("capture-manual");
         }
@@ -372,7 +392,7 @@ internal static class Program
                 throw new InvalidOperationException("This library does not know a connected device, so it can not drive it. Try a run with the Elgato software.");
             }
 
-            Console.Write("This library does not know the device. Type its model name: ");
+            Screen.WriteBright("This library does not know the device. Type its model name: ");
             var typed = (Console.ReadLine() ?? string.Empty).Trim();
             log.Write("device-typed", ("name", typed));
             return (capture, null, typed.Length == 0 ? "unknown" : typed);
@@ -396,7 +416,8 @@ internal static class Program
 
     private static List<StreamDeckDeviceReference> WaitForDevices(int wanted, string instruction)
     {
-        Console.WriteLine($"{instruction}  (waiting; Enter goes on anyway)");
+        Screen.WriteBright(instruction);
+        Console.WriteLine("  (waiting; Enter goes on anyway)");
 
         while (true)
         {
@@ -467,7 +488,7 @@ internal static class Program
 
             if (text is null)
             {
-                Console.Write("tasks (Enter = all, or for example 3,5-7): ");
+                Screen.WriteBright("Which tasks? (Enter = all, or for example 3,5-7): ");
                 text = Console.ReadLine() ?? string.Empty;
             }
 
@@ -511,9 +532,24 @@ internal static class Program
     private static void RunTask(GuideTask task, Guide guide)
     {
         guide.Log.Task = task.Number;
-        guide.Log.Write("task-start", ("title", task.Title));
 
-        Console.WriteLine($"[{task.Number}] {task.Title}");
+        while (!TryRunTask(task, guide))
+        {
+            // The user wants the task again, from its start.
+            guide.Log.Write("task-retry");
+        }
+
+        guide.Pause();
+    }
+
+    /// <summary>
+    /// Runs a task once, from its start.
+    /// </summary>
+    /// <returns>False if the user asked to start the task again.</returns>
+    private static bool TryRunTask(GuideTask task, Guide guide)
+    {
+        guide.Log.Write("task-start", ("title", task.Title));
+        guide.StartTask(task.Number, task.Title);
         guide.Pause();
 
         try
@@ -521,15 +557,18 @@ internal static class Program
             task.Run(guide);
             guide.Log.Write("task-end");
         }
+        catch (RetryTaskException)
+        {
+            return false;
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // The next task may still work, and the failure itself is worth knowing.
             guide.Log.Write("task-failed", ("exception", ex.ToString()));
-            Console.WriteLine($"    ! This task failed ({ex.GetType().Name}: {ex.Message}). Going on with the next one.");
+            guide.Notice($"! Task {task.Number} failed ({ex.GetType().Name}: {ex.Message}). Going on with the next one.");
         }
 
-        guide.Pause();
-        Console.WriteLine();
+        return true;
     }
 
     private static void FinishCapture(IUsbCapture capture, string folder, RunLog log)

@@ -2,6 +2,7 @@ using OpenMacroBoard.SDK;
 using SkiaSharp;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -14,9 +15,14 @@ namespace OpenMacroBoard.Examples.RecordingGuide;
 /// </summary>
 internal sealed class Guide
 {
+    private const string SkipOrRetry = "S skips, R starts this task again";
+
     private static readonly TimeSpan PauseTime = TimeSpan.FromMilliseconds(1200);
 
     private readonly BlockingCollection<string> events = [];
+    private readonly Lock screenLock = new();
+    private readonly List<(string Text, bool IsNotice)> notes = [];
+    private string heading = string.Empty;
 
     public Guide(RunLog log, IMacroBoard board, int seed)
     {
@@ -53,10 +59,36 @@ internal sealed class Guide
     /// </summary>
     public bool AnswerOnDevice { get; private set; }
 
+    /// <summary>
+    /// Starts the screen of a task: everything before it is removed.
+    /// </summary>
+    public void StartTask(int number, string title)
+    {
+        lock (screenLock)
+        {
+            heading = $"[{number}] {title}";
+            notes.RemoveAll(note => !note.IsNotice);
+            Redraw();
+        }
+    }
+
+    /// <summary>
+    /// Tells the user something about the current task. It stays on the screen until the
+    /// next question was shown with it.
+    /// </summary>
     public void Say(string text)
     {
         Log.Write("said", ("text", text));
-        Console.WriteLine("    " + text);
+        Show(text, false);
+    }
+
+    /// <summary>
+    /// Tells the user something that must not get lost when the next task clears the screen
+    /// (a task failed, for example). It is shown until a question was shown with it.
+    /// </summary>
+    public void Notice(string text)
+    {
+        Show(text, true);
     }
 
     /// <summary>
@@ -92,10 +124,11 @@ internal sealed class Guide
     /// Shows an instruction and waits for Enter.
     /// </summary>
     /// <returns>False if the user skipped with S.</returns>
+    /// <exception cref="RetryTaskException">The user asked to start the task again.</exception>
     public bool Do(string instruction)
     {
-        Console.WriteLine($"  > {instruction}");
-        Console.Write("    Enter when done, S to skip: ");
+        Prompt('>', instruction);
+        Console.Write($"    Enter when done, {SkipOrRetry}: ");
         Log.Write("instruction", ("text", instruction));
 
         while (true)
@@ -115,6 +148,11 @@ internal sealed class Guide
                 Log.Write("instruction-skipped");
                 return false;
             }
+
+            if (key == ConsoleKey.R)
+            {
+                throw Retry();
+            }
         }
     }
 
@@ -122,21 +160,30 @@ internal sealed class Guide
     /// Shows an instruction and waits until the board reported the events in this order.
     /// An entry that ends with a star only has to start like that. S skips.
     /// </summary>
+    /// <exception cref="RetryTaskException">The user asked to start the task again.</exception>
     public bool Expect(string instruction, params string[] expected)
     {
         Drain();
-        Console.WriteLine($"  > {instruction}");
+        Prompt('>', instruction);
+        Console.WriteLine($"    ({SkipOrRetry})");
         Log.Write("instruction", ("text", instruction), ("expected", expected));
 
         var next = 0;
 
         while (next < expected.Length)
         {
-            if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.S)
+            var key = Console.KeyAvailable ? Console.ReadKey(true).Key : ConsoleKey.None;
+
+            if (key == ConsoleKey.S)
             {
                 Log.Write("result", ("outcome", "skipped"), ("missing", expected.Skip(next).ToArray()));
-                Say("skipped");
+                Tell("skipped");
                 return false;
+            }
+
+            if (key == ConsoleKey.R)
+            {
+                throw Retry();
             }
 
             if (!events.TryTake(out var seen, 50))
@@ -155,12 +202,12 @@ internal sealed class Guide
             {
                 // Keys are also reported as buttons; that is no surprise.
                 Log.Write("result", ("outcome", "unexpected"), ("seen", seen), ("waitingFor", wanted));
-                Say($"got \"{seen}\", waiting for \"{wanted}\"  (S to skip)");
+                Tell($"got \"{seen}\", waiting for \"{wanted}\"");
             }
         }
 
         Log.Write("result", ("outcome", "ok"));
-        Say("ok");
+        Tell("ok");
         return true;
     }
 
@@ -179,7 +226,12 @@ internal sealed class Guide
         var keys = AnswerKeys(2);
         ShowAnswerKeys(keys, ["YES", "NO"]);
 
-        Console.WriteLine("  > Two keys should show YES and NO. Press the key that shows YES.");
+        lock (screenLock)
+        {
+            heading = "Before the tasks: can you answer on the device?";
+        }
+
+        Prompt('>', "Two keys should show YES and NO. Press the key that shows YES.");
         Console.WriteLine("    (If the keys show nothing like that, press N on the PC keyboard.)");
         Drain();
 
@@ -201,9 +253,13 @@ internal sealed class Guide
 
         ClearAnswerKeys(keys);
 
-        Say(AnswerOnDevice
+        var conclusion = AnswerOnDevice
             ? "Good: answer questions by pressing the key with your answer. The PC keyboard works too."
-            : "Answers on the device do not work reliably, so answer on the PC keyboard.");
+            : "Answers on the device do not work reliably, so answer on the PC keyboard.";
+
+        // A notice, so it is still there when the first task clears the screen.
+        Log.Write("said", ("text", conclusion));
+        Notice(conclusion);
     }
 
     public bool AskYesNo(string name, string question)
@@ -216,6 +272,7 @@ internal sealed class Guide
     /// (if that works) and numbered on the console.
     /// </summary>
     /// <returns>The chosen answer, or "skipped".</returns>
+    /// <exception cref="RetryTaskException">The user asked to start the task again.</exception>
     public string Ask(string name, string question, params string[] options)
     {
         // Time to look at the device before answers cover some keys.
@@ -230,15 +287,16 @@ internal sealed class Guide
         }
 
         var numbered = string.Join("  ", options.Select((o, i) => $"{i + 1}={o}"));
-        Console.WriteLine($"  ? {question}");
-        Console.Write($"    {(onDevice ? "Press the answer on the device, or type " : "Type ")}{numbered}  (S skips): ");
+        Prompt('?', question);
+        Console.Write($"    {(onDevice ? "Press the answer on the device, or type " : "Type ")}{numbered}  ({SkipOrRetry}): ");
         Drain();
 
         string answer = null;
         var via = "console";
         var pressedKey = -1;
+        var wantsRetry = false;
 
-        while (answer is null)
+        while (answer is null && !wantsRetry)
         {
             if (Console.KeyAvailable)
             {
@@ -248,6 +306,10 @@ internal sealed class Guide
                 if (key.Key == ConsoleKey.S)
                 {
                     answer = "skipped";
+                }
+                else if (key.Key == ConsoleKey.R)
+                {
+                    wantsRetry = true;
                 }
                 else if (number >= 0 && number < options.Length)
                 {
@@ -266,14 +328,22 @@ internal sealed class Guide
             }
         }
 
-        Console.WriteLine(answer);
-        Log.Write("answer", ("name", name), ("question", question), ("options", options), ("answer", answer), ("via", via), ("pressedKey", pressedKey));
+        if (!wantsRetry)
+        {
+            Console.WriteLine(answer);
+            Log.Write("answer", ("name", name), ("question", question), ("options", options), ("answer", answer), ("via", via), ("pressedKey", pressedKey));
+        }
 
         if (onDevice)
         {
             // Let the key come up again, then remove the answers.
             Thread.Sleep(400);
             ClearAnswerKeys(keys);
+        }
+
+        if (wantsRetry)
+        {
+            throw Retry();
         }
 
         return answer;
@@ -284,10 +354,11 @@ internal sealed class Guide
     /// The PC keyboard can be used instead: T, then row and column.
     /// </summary>
     /// <returns>The pressed key, or -1 if the user skipped.</returns>
+    /// <exception cref="RetryTaskException">The user asked to start the task again.</exception>
     public int PickKey(string name, string question)
     {
-        Console.WriteLine($"  ? {question}");
-        Console.WriteLine("    Press that key on the device.  (T to type its row and column instead, S skips)");
+        Prompt('?', question);
+        Console.WriteLine($"    Press that key on the device.  (T to type its row and column instead, {SkipOrRetry})");
         Drain();
 
         var keyId = -1;
@@ -305,6 +376,11 @@ internal sealed class Guide
                     break;
                 }
 
+                if (key == ConsoleKey.R)
+                {
+                    throw Retry();
+                }
+
                 if (key == ConsoleKey.T && TryReadRowAndColumn(out keyId))
                 {
                     via = "console";
@@ -318,7 +394,7 @@ internal sealed class Guide
         }
 
         Log.Write("picked-key", ("name", name), ("question", question), ("key", keyId), ("via", via));
-        Say(keyId < 0 ? "skipped" : $"key {keyId}");
+        Tell(keyId < 0 ? "skipped" : $"key {keyId}");
 
         // Let the key come up again.
         Thread.Sleep(400);
@@ -327,7 +403,8 @@ internal sealed class Guide
 
     public string AskText(string name, string question)
     {
-        Console.Write($"  ? {question} (type it, then Enter; empty to skip): ");
+        Prompt('?', question);
+        Console.Write("    Type it, then Enter (empty to skip): ");
         var answer = Console.ReadLine() ?? string.Empty;
         Log.Write("answer", ("name", name), ("question", question), ("answer", answer.Trim()), ("via", "console"));
         return answer.Trim();
@@ -355,7 +432,7 @@ internal sealed class Guide
             }
         }
 
-        Say($"{sum} steps");
+        Tell($"{sum} steps");
         return sum;
     }
 
@@ -380,6 +457,16 @@ internal sealed class Guide
         };
     }
 
+    /// <summary>
+    /// The user wants the task again. The caller throws what this returns, and whoever runs
+    /// the tasks notes it in the log.
+    /// </summary>
+    private static RetryTaskException Retry()
+    {
+        Console.WriteLine("again");
+        return new RetryTaskException();
+    }
+
     private void Add(string text)
     {
         Log.Write("event", ("text", text));
@@ -387,7 +474,58 @@ internal sealed class Guide
 
         if (text == "connected False")
         {
-            Console.WriteLine("    ! The device was disconnected (noted in the log).");
+            lock (screenLock)
+            {
+                Console.WriteLine("    ! The device was disconnected (noted in the log).");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Says how a question or an instruction ended. Unlike <see cref="Say"/> this is gone
+    /// with the next question.
+    /// </summary>
+    private void Tell(string text)
+    {
+        Log.Write("said", ("text", text));
+
+        lock (screenLock)
+        {
+            Console.WriteLine("    " + text);
+        }
+    }
+
+    private void Show(string text, bool isNotice)
+    {
+        lock (screenLock)
+        {
+            notes.Add((text, isNotice));
+            Console.WriteLine("    " + text);
+        }
+    }
+
+    /// <summary>
+    /// Shows a question or an instruction alone on the screen, below the task and what was
+    /// said since the last one.
+    /// </summary>
+    private void Prompt(char mark, string text)
+    {
+        lock (screenLock)
+        {
+            Redraw();
+            notes.Clear();
+            Screen.WriteLineBright($"  {mark} {text}");
+        }
+    }
+
+    private void Redraw()
+    {
+        Screen.Clear();
+        Console.WriteLine(heading);
+
+        foreach (var (text, _) in notes)
+        {
+            Console.WriteLine("    " + text);
         }
     }
 
@@ -440,7 +578,7 @@ internal sealed class Guide
             || !int.TryParse(parts[1], out var column)
             || row < 1 || column < 1 || column > Board.Keys.CountX || row > Board.Keys.CountY)
         {
-            Say("That is no key of this device. Press the key, or T to try again.");
+            Tell("That is no key of this device. Press the key, or T to try again.");
             return false;
         }
 
