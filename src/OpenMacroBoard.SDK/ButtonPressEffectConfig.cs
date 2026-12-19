@@ -31,4 +31,14 @@ public class ButtonPressEffectConfig
     /// The background color that is used when the button is shrunk.
     /// </summary>
     public OmbColor BackgroundColor { get; set; } = OmbColor.Black;
+
+    /// <summary>
+    /// Gets or sets how round the corners of the pressed (smaller) image are.
+    /// </summary>
+    /// <remarks>
+    /// <para>The radius of the corners as a share of the shorter side of the smaller image: 0 (the default) leaves
+    /// the corners as they are, 0.5 makes a square image a circle. Values outside of that range are taken as the
+    /// nearest value inside of it. What is cut off shows <see cref="BackgroundColor"/>.</para>
+    /// </remarks>
+    public double CornerRadius { get; set; }
 }

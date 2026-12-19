@@ -48,6 +48,11 @@ public class ButtonPressEffectAdapter : MacroBoardAdapter
         UpdateKeyBitmap(keyId);
     }
 
+    private static byte Blend(byte image, byte background, double share)
+    {
+        return (byte)Math.Round((image * share) + (background * (1 - share)));
+    }
+
     private void SoftwareButtonFeature_KeyStateChanged(object? sender, KeyEventArgs e)
     {
         keyPressedState[e.Key] = e.IsDown;
@@ -130,8 +135,65 @@ public class ButtonPressEffectAdapter : MacroBoardAdapter
 
                 smaller.Slice(from, length).CopyTo(result.AsSpan(to, length));
             }
+
+            RoundCorners(result, width, height, offsetLeft, offsetTop, targetWidth, targetHeight);
         }
 
         return new KeyBitmap(width, height, result);
+    }
+
+    /// <summary>
+    /// Fades the corners of the smaller image into the background, so that they are round.
+    /// </summary>
+    private void RoundCorners(byte[] pixels, int width, int height, int left, int top, int imageWidth, int imageHeight)
+    {
+        const int channelCount = 3;
+
+        var radius = Math.Clamp(Config.CornerRadius, 0, 0.5) * Math.Min(imageWidth, imageHeight);
+
+        if (!(radius > 0))
+        {
+            return;
+        }
+
+        var reach = (int)Math.Ceiling(radius);
+
+        for (var y = 0; y < imageHeight; y++)
+        {
+            for (var x = 0; x < imageWidth; x++)
+            {
+                // Only the squares in the four corners can be outside of the round shape.
+                var isNearSide = x < reach || x >= imageWidth - reach;
+                var isNearEnd = y < reach || y >= imageHeight - reach;
+
+                var pixelX = x + left;
+                var pixelY = y + top;
+
+                if (!isNearSide || !isNearEnd || pixelX < 0 || pixelX >= width || pixelY < 0 || pixelY >= height)
+                {
+                    continue;
+                }
+
+                // The middle of the circle this corner is a part of, and how far the middle of the pixel is from it.
+                var centerX = x < reach ? radius : imageWidth - radius;
+                var centerY = y < reach ? radius : imageHeight - radius;
+                var distanceX = x + 0.5 - centerX;
+                var distanceY = y + 0.5 - centerY;
+
+                // Pixels between the circle and the middle of the image are inside, whatever the distance.
+                if ((x < reach ? distanceX > 0 : distanceX < 0) || (y < reach ? distanceY > 0 : distanceY < 0))
+                {
+                    continue;
+                }
+
+                // 1 inside of the circle, 0 outside, and in between on its edge so that it is smooth.
+                var share = Math.Clamp(radius - Math.Sqrt((distanceX * distanceX) + (distanceY * distanceY)) + 0.5, 0, 1);
+                var index = ((pixelY * width) + pixelX) * channelCount;
+
+                pixels[index] = Blend(pixels[index], Config.BackgroundColor.B, share);
+                pixels[index + 1] = Blend(pixels[index + 1], Config.BackgroundColor.G, share);
+                pixels[index + 2] = Blend(pixels[index + 2], Config.BackgroundColor.R, share);
+            }
+        }
     }
 }

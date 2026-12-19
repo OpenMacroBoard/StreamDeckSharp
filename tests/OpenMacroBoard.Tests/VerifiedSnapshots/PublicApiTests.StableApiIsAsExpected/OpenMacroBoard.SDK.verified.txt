@@ -44,6 +44,7 @@
     {
         public ButtonPressEffectConfig() { }
         public OpenMacroBoard.SDK.OmbColor BackgroundColor { get; set; }
+        public double CornerRadius { get; set; }
         public double OriginX { get; set; }
         public double OriginY { get; set; }
         public double Scale { get; set; }
