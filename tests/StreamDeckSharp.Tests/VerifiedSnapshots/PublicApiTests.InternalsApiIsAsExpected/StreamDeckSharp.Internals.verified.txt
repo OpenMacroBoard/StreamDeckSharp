@@ -70,6 +70,7 @@
         public int ExpectedFeatureReportLength { get; init; }
         public int ExpectedInputReportLength { get; init; }
         public int ExpectedOutputReportLength { get; }
+        public System.Collections.Generic.IReadOnlyList<byte> FirmwareVersionFallbackFeatureIds { get; init; }
         public byte FirmwareVersionFeatureId { get; init; }
         public int FirmwareVersionReportSkip { get; }
         public int HeaderSize { get; }
@@ -97,6 +98,7 @@
         int ExpectedFeatureReportLength { get; }
         int ExpectedInputReportLength { get; }
         int ExpectedOutputReportLength { get; }
+        System.Collections.Generic.IReadOnlyList<byte> FirmwareVersionFallbackFeatureIds { get; }
         byte FirmwareVersionFeatureId { get; }
         int FirmwareVersionReportSkip { get; }
         int HeaderSize { get; }

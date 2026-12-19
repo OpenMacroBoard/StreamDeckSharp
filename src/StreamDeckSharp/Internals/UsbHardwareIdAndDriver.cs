@@ -8,6 +8,8 @@ namespace StreamDeckSharp.Internals;
 
 internal sealed class UsbHardwareIdAndDriver : IUsbHidHardware
 {
+    private readonly List<UsbVendorProductPair> usbIds;
+
     public UsbHardwareIdAndDriver(
         IReadOnlyList<UsbVendorProductPair> usbIds,
         string deviceName,
@@ -15,14 +17,14 @@ internal sealed class UsbHardwareIdAndDriver : IUsbHidHardware
         IStreamDeckHidComDriver driver
     )
     {
-        UsbIds = usbIds;
+        this.usbIds = [.. usbIds];
         DeviceName = deviceName;
         Keys = keys;
         Driver = driver;
         Layout = driver.CreateLayout(keys);
     }
 
-    public IReadOnlyList<UsbVendorProductPair> UsbIds { get; }
+    public IReadOnlyList<UsbVendorProductPair> UsbIds => usbIds;
     public string DeviceName { get; }
     public GridKeyLayout Keys { get; }
     public IStreamDeckHidComDriver Driver { get; }
@@ -31,4 +33,13 @@ internal sealed class UsbHardwareIdAndDriver : IUsbHidHardware
     /// Everything the device has. Internal, so the snapshots of the hardware stay small.
     /// </summary>
     internal BoardLayout Layout { get; }
+
+    /// <summary>
+    /// Adds the product IDs of a variant: a device that is this hardware for applications,
+    /// but is registered with a driver of its own (see <see cref="Hardware.RegisterVariantInternal"/>).
+    /// </summary>
+    internal void AddVariantUsbIds(IEnumerable<UsbVendorProductPair> variantUsbIds)
+    {
+        usbIds.AddRange(variantUsbIds);
+    }
 }

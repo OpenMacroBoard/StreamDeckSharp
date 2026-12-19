@@ -14,7 +14,7 @@ namespace StreamDeckSharp.Tests;
 /// documentation (https://docs.elgato.com/streamdeck/hid/), not recorded from devices and
 /// not produced by the code under test. They check that the code does what the
 /// documentation says, which is not proof that it works with the real devices. For the
-/// devices that were recorded, <see cref="RecordingTests"/> has that proof.
+/// devices that were recorded, <see cref="RecordedDeviceTests"/> has that proof.
 /// </summary>
 public class StreamDeckHidSpecTests
 {

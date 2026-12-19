@@ -5,3 +5,6 @@
 
 # Results of dotnet test
 /TestResults/
+
+# Reports the DeviceProbe tool writes where it is started. The ones to keep are in recordings/probe.
+/probe-*/

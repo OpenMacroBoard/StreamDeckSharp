@@ -122,11 +122,14 @@
     public class GridKeyLayout : OpenMacroBoard.SDK.IKeyLayout, System.Collections.Generic.IEnumerable<OpenMacroBoard.SDK.OmbRectangle>, System.Collections.Generic.IReadOnlyCollection<OpenMacroBoard.SDK.OmbRectangle>, System.Collections.Generic.IReadOnlyList<OpenMacroBoard.SDK.OmbRectangle>, System.Collections.IEnumerable
     {
         public GridKeyLayout(int countX, int countY, int keySize, int gapSize) { }
+        public GridKeyLayout(int countX, int countY, int keySize, int gapSizeX, int gapSizeY) { }
         public OpenMacroBoard.SDK.OmbRectangle Area { get; }
         public int Count { get; }
         public int CountX { get; }
         public int CountY { get; }
         public int GapSize { get; }
+        public int GapSizeX { get; }
+        public int GapSizeY { get; }
         public OpenMacroBoard.SDK.OmbRectangle this[int keyIndex] { get; }
         public int KeySize { get; }
         public System.Collections.Generic.IEnumerator<OpenMacroBoard.SDK.OmbRectangle> GetEnumerator() { }
@@ -167,6 +170,8 @@
         int CountX { get; }
         int CountY { get; }
         int GapSize { get; }
+        int GapSizeX { get; }
+        int GapSizeY { get; }
         int KeySize { get; }
     }
     public interface IKnownDevice : OpenMacroBoard.SDK.IDeviceReference

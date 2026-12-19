@@ -2,6 +2,7 @@ using OpenMacroBoard.SDK;
 using StreamDeckSharp.Internals.HidComDriver;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading;
 
@@ -60,7 +61,7 @@ internal class BasicHidClient : IMacroBoard, IStreamDeckInputReceiver
 
     public string GetFirmwareVersion()
     {
-        return ReadFeatureString(HidComDriver.FirmwareVersionFeatureId, HidComDriver.FirmwareVersionReportSkip) ?? string.Empty;
+        return ReadFeatureString(ChooseFirmwareVersionFeatureId(), HidComDriver.FirmwareVersionReportSkip) ?? string.Empty;
     }
 
     public string GetSerialNumber()
@@ -239,6 +240,21 @@ internal class BasicHidClient : IMacroBoard, IStreamDeckInputReceiver
         {
             throw new ObjectDisposedException(nameof(BasicHidClient));
         }
+    }
+
+    /// <summary>
+    /// The first feature report for the firmware version that the device says it has. If the
+    /// device does not tell which reports it has, the one the driver names first.
+    /// </summary>
+    private byte ChooseFirmwareVersionFeatureId()
+    {
+        var first = HidComDriver.FirmwareVersionFeatureId;
+
+        return HidComDriver.FirmwareVersionFallbackFeatureIds
+            .Prepend(first)
+            .Where(id => DeckHid.HasFeatureReport(id) == true)
+            .DefaultIfEmpty(first)
+            .First();
     }
 
     private string? ReadFeatureString(byte featureId, int skipBytes)

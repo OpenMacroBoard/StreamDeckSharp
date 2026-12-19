@@ -1,0 +1,156 @@
+﻿{
+  UsbIds: [
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 144
+    },
+    {
+      UsbVendorId: 4057,
+      UsbProductId: 179
+    }
+  ],
+  DeviceName: Stream Deck Mini 2022,
+  Keys: [
+    {
+      X: 0,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 0,
+        Y: 0,
+        IsEmpty: true
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 80,
+      Bottom: 80,
+      Left: 0
+    },
+    {
+      X: 108,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 108,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 188,
+      Bottom: 80,
+      Left: 108
+    },
+    {
+      X: 216,
+      Y: 0,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 216,
+        Y: 0,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 0,
+      Right: 296,
+      Bottom: 80,
+      Left: 216
+    },
+    {
+      X: 0,
+      Y: 108,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 0,
+        Y: 108,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 108,
+      Right: 80,
+      Bottom: 188,
+      Left: 0
+    },
+    {
+      X: 108,
+      Y: 108,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 108,
+        Y: 108,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 108,
+      Right: 188,
+      Bottom: 188,
+      Left: 108
+    },
+    {
+      X: 216,
+      Y: 108,
+      Width: 80,
+      Height: 80,
+      Location: {
+        X: 216,
+        Y: 108,
+        IsEmpty: false
+      },
+      Size: {
+        Width: 80,
+        Height: 80,
+        IsEmpty: false
+      },
+      IsEmpty: false,
+      Top: 108,
+      Right: 296,
+      Bottom: 188,
+      Left: 216
+    }
+  ],
+  Driver: {
+    HeaderSize: 16,
+    ReportSize: 1024,
+    ExpectedFeatureReportLength: 32,
+    ExpectedOutputReportLength: 1024,
+    ExpectedInputReportLength: 0,
+    KeyReportOffset: 1,
+    FirmwareVersionFeatureId: 4,
+    FirmwareVersionFallbackFeatureIds: ,
+    SerialNumberFeatureId: 3,
+    FirmwareVersionReportSkip: 5,
+    SerialNumberReportSkip: 5,
+    BytesPerSecondLimit: Infinity,
+    KeyImageSize: 80
+  }
+}

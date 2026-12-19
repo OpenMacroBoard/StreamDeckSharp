@@ -1,0 +1,177 @@
+{
+  "Tool": "StreamDeckSharp.DeviceProbe",
+  "StartedUtc": "2026-12-18 23:53:02Z",
+  "OperatingSystem": "Microsoft Windows 10.0.26300",
+  "Facts": {
+    "VendorId": 4057,
+    "ProductId": 99,
+    "ProductName": "Stream Deck Mini",
+    "Manufacturer": "Elgato Systems",
+    "UsbSerialNumber": "BL19H1A04724",
+    "DeviceRelease": "1.0",
+    "InputReportLength": 17,
+    "OutputReportLength": 1024,
+    "FeatureReportLength": 17,
+    "ReportDescriptor": "050C0901A101850105090901150025FF35004500650055007508950181022501450175019578810385020A00FF25FF4500750896FF03910285032501450175019580B1038504B1038505B1038507B103850BB10385A0B10385A1B10385A2B10385A3B103C100",
+    "Reports": [
+      "Input report 0x01, 17 bytes",
+      "Output report 0x02, 1024 bytes",
+      "Feature report 0x03, 17 bytes",
+      "Feature report 0x04, 17 bytes",
+      "Feature report 0x05, 17 bytes",
+      "Feature report 0x07, 17 bytes",
+      "Feature report 0x0B, 17 bytes",
+      "Feature report 0xA0, 17 bytes",
+      "Feature report 0xA1, 17 bytes",
+      "Feature report 0xA2, 17 bytes",
+      "Feature report 0xA3, 17 bytes"
+    ],
+    "FeatureReports": [
+      {
+        "ReportId": "0x03",
+        "Bytes": "0300000000424C31394831413034373234",
+        "Text": "BL19H1A04724",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x04",
+        "Bytes": "0400000000322E30332E30303100000000",
+        "Text": "2.03.001",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x05",
+        "Bytes": "0500000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x07",
+        "Bytes": "0700000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x0B",
+        "Bytes": "0B00000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0xA0",
+        "Bytes": "A090190B00322E30322E30303000000000",
+        "Text": "2.02.000",
+        "Error": ""
+      },
+      {
+        "ReportId": "0xA1",
+        "Bytes": "A1606E3100322E30332E30303100000000",
+        "Text": "\u0060n1.2.03.001",
+        "Error": ""
+      },
+      {
+        "ReportId": "0xA2",
+        "Bytes": "A274E43000322E30322E30303100000000",
+        "Text": "t.0.2.02.001",
+        "Error": ""
+      },
+      {
+        "ReportId": "0xA3",
+        "Bytes": "A304000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      }
+    ],
+    "UnitInformation": null,
+    "KnownToLibraryAs": "Stream Deck Mini",
+    "KnownCountX": 3,
+    "KnownCountY": 2,
+    "KnownKeySize": 80,
+    "KnownGapX": 32,
+    "KnownGapY": 32
+  },
+  "Findings": [
+    {
+      "Step": "Keys",
+      "Result": "3 columns, 2 rows",
+      "Note": ""
+    },
+    {
+      "Step": "Key reports",
+      "Result": "one byte for each key, the first at offset 1",
+      "Note": ""
+    },
+    {
+      "Step": "Key numbers in reports",
+      "Result": "row by row from the top left, beginning with 0",
+      "Note": ""
+    },
+    {
+      "Step": "Images",
+      "Result": "Mini protocol, BMP (HidComDriverStreamDeckMini, which turns and flips every image itself), 80 x 80 pixels",
+      "Note": ""
+    },
+    {
+      "Step": "Image orientation",
+      "Result": "before it goes to the driver, an image has to be not turned",
+      "Note": ""
+    },
+    {
+      "Step": "Image size",
+      "Result": "80 x 80 pixels",
+      "Note": ""
+    },
+    {
+      "Step": "Key numbers for images",
+      "Result": "the same as in the reports",
+      "Note": ""
+    },
+    {
+      "Step": "Colors",
+      "Result": "right",
+      "Note": ""
+    },
+    {
+      "Step": "Brightness",
+      "Result": "works",
+      "Note": ""
+    },
+    {
+      "Step": "Logo",
+      "Result": "works",
+      "Note": ""
+    },
+    {
+      "Step": "Other input",
+      "Result": "the device has nothing but keys",
+      "Note": ""
+    },
+    {
+      "Step": "Other screens",
+      "Result": "not tried: only the main protocol has commands for them",
+      "Note": ""
+    },
+    {
+      "Step": "Whole screen image",
+      "Result": "not tried: only the main protocol has a command for it, and the test needs two rows and two columns",
+      "Note": ""
+    },
+    {
+      "Step": "Gap between columns",
+      "Result": "27 pixels, between 25 and 28.5 (from 23 answers: 5 against it, 2 times no difference)",
+      "Note": "the library has 32"
+    },
+    {
+      "Step": "Gap between rows",
+      "Result": "29 pixels, between 28.5 and 30.5 (from 22 answers: 5 against it, 0 times no difference)",
+      "Note": "the library has 32"
+    },
+    {
+      "Step": "Library (Stream Deck Mini)",
+      "Result": "draws the keys right",
+      "Note": ""
+    }
+  ],
+  "Problem": "",
+  "OtherInputReports": []
+}

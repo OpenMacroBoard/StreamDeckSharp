@@ -20,3 +20,6 @@
 
 # USB captures of the recordings.
 *.pcap binary
+
+# Reports cut out of the recordings for the tests.
+*.bin binary

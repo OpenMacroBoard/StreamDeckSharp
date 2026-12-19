@@ -32,6 +32,9 @@ internal static class Program
                                  log, in, out, feature, control (default: all).
               --bytes <number>   How many bytes of each transfer are shown (default: 24).
               --collapse         One line for transfers that repeat with the same bytes.
+              --write <file>     Also writes the bytes of the shown transfers to this file,
+                                 one transfer after the other and nothing else. This is how
+                                 a few reports are cut out of a recording for a test.
 
         A recording is a folder with capture.pcap and run.jsonl, or a pcap file alone
         (USBPcap of Windows, usbmon of Linux).
@@ -131,6 +134,7 @@ internal static class Program
         var bytes = 24;
         var collapse = false;
         int? task = null;
+        string writeTo = null;
 
         var remaining = new Queue<string>(options);
 
@@ -169,6 +173,10 @@ internal static class Program
                     bytes = int.Parse(value, CultureInfo.InvariantCulture);
                     break;
 
+                case "--write":
+                    writeTo = value;
+                    break;
+
                 default:
                     throw new FormatException($"Unknown option: {name}");
             }
@@ -195,8 +203,8 @@ internal static class Program
         }
 
         var lines = recording.Log
-            .Select(e => (e.Seconds, Kind: "log", Text: $"LOG      task {e.Task} {e.Kind} {FormatLogDetails(e)}"))
-            .Concat(recording.Transfers.Select(t => (Seconds: recording.SecondsOf(t), Kind: KindOf(t), Text: FormatTransfer(t, bytes))))
+            .Select(e => (e.Seconds, Kind: "log", Text: $"LOG      task {e.Task} {e.Kind} {FormatLogDetails(e)}", Transfer: (UsbTransfer)null))
+            .Concat(recording.Transfers.Select(t => (Seconds: recording.SecondsOf(t), Kind: KindOf(t), Text: FormatTransfer(t, bytes), Transfer: t)))
             .Where(l => l.Seconds >= from && l.Seconds <= to && kinds.Contains(l.Kind))
             .OrderBy(l => l.Seconds)
             .ToList();
@@ -205,7 +213,7 @@ internal static class Program
 
         while (position < lines.Count)
         {
-            var (seconds, kind, text) = lines[position];
+            var (seconds, kind, text, _) = lines[position];
             var count = 1;
 
             while (collapse && kind != "log" && position + count < lines.Count && lines[position + count].Text == text)
@@ -218,6 +226,13 @@ internal static class Program
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{seconds,9:0.000}  {text}{suffix}"));
 
             position += count;
+        }
+
+        if (writeTo is not null)
+        {
+            var transfers = lines.Where(l => l.Transfer is not null).Select(l => l.Transfer).ToList();
+            File.WriteAllBytes(writeTo, [.. transfers.SelectMany(t => t.Data.ToArray())]);
+            Console.WriteLine($"Wrote {transfers.Count} transfers to {writeTo}");
         }
     }
 

@@ -36,4 +36,11 @@ public class KeyDetails
     /// </summary>
     [JsonProperty("g")]
     public int GapSize { get; set; }
+
+    /// <summary>
+    /// The size of the gap between the rows of keys in pixel, if it is not <see cref="GapSize"/>.
+    /// Hosts that are older than this property do not send it.
+    /// </summary>
+    [JsonProperty("gy", NullValueHandling = NullValueHandling.Ignore)]
+    public int? GapSizeY { get; set; }
 }

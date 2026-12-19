@@ -32,7 +32,7 @@ public interface IStreamDeckHidComDriver
     /// Gets the feature report length for the device.
     /// </summary>
     /// <remarks>
-    /// <para>This is asserted (in debug mode).</para>
+    /// <para>This is asserted (in debug mode). 0 if the length is not known: then nothing is asserted.</para>
     /// </remarks>
     int ExpectedFeatureReportLength { get; }
 
@@ -40,7 +40,7 @@ public interface IStreamDeckHidComDriver
     /// Gets the output report length for the device.
     /// </summary>
     /// <remarks>
-    /// <para>This is asserted (in debug mode).</para>
+    /// <para>This is asserted (in debug mode). 0 if the length is not known: then nothing is asserted.</para>
     /// </remarks>
     int ExpectedOutputReportLength { get; }
 
@@ -48,7 +48,7 @@ public interface IStreamDeckHidComDriver
     /// Gets the input report length for the device.
     /// </summary>
     /// <remarks>
-    /// <para>This is asserted (in debug mode).</para>
+    /// <para>This is asserted (in debug mode). 0 if the length is not known: then nothing is asserted.</para>
     /// </remarks>
     int ExpectedInputReportLength { get; }
 
@@ -61,6 +61,13 @@ public interface IStreamDeckHidComDriver
     /// The ID of the feature that identifies the firmware version.
     /// </summary>
     byte FirmwareVersionFeatureId { get; }
+
+    /// <summary>
+    /// Gets the IDs of other features that may have the firmware version, for devices where it is
+    /// not known which one they use. The first one of <see cref="FirmwareVersionFeatureId"/> and
+    /// these that the device says it has is read.
+    /// </summary>
+    IReadOnlyList<byte> FirmwareVersionFallbackFeatureIds => [];
 
     /// <summary>
     /// Number of bytes to skip before the firmware version string starts.

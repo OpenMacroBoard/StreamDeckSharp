@@ -29,12 +29,12 @@
       Left: 0
     },
     {
-      X: 102,
+      X: 97,
       Y: 0,
       Width: 72,
       Height: 72,
       Location: {
-        X: 102,
+        X: 97,
         Y: 0,
         IsEmpty: false
       },
@@ -45,17 +45,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 174,
+      Right: 169,
       Bottom: 72,
-      Left: 102
+      Left: 97
     },
     {
-      X: 204,
+      X: 194,
       Y: 0,
       Width: 72,
       Height: 72,
       Location: {
-        X: 204,
+        X: 194,
         Y: 0,
         IsEmpty: false
       },
@@ -66,17 +66,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 276,
+      Right: 266,
       Bottom: 72,
-      Left: 204
+      Left: 194
     },
     {
-      X: 306,
+      X: 291,
       Y: 0,
       Width: 72,
       Height: 72,
       Location: {
-        X: 306,
+        X: 291,
         Y: 0,
         IsEmpty: false
       },
@@ -87,17 +87,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 378,
+      Right: 363,
       Bottom: 72,
-      Left: 306
+      Left: 291
     },
     {
-      X: 408,
+      X: 388,
       Y: 0,
       Width: 72,
       Height: 72,
       Location: {
-        X: 408,
+        X: 388,
         Y: 0,
         IsEmpty: false
       },
@@ -108,18 +108,18 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 480,
+      Right: 460,
       Bottom: 72,
-      Left: 408
+      Left: 388
     },
     {
       X: 0,
-      Y: 102,
+      Y: 97,
       Width: 72,
       Height: 72,
       Location: {
         X: 0,
-        Y: 102,
+        Y: 97,
         IsEmpty: false
       },
       Size: {
@@ -128,19 +128,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 102,
+      Top: 97,
       Right: 72,
-      Bottom: 174,
+      Bottom: 169,
       Left: 0
     },
     {
-      X: 102,
-      Y: 102,
+      X: 97,
+      Y: 97,
       Width: 72,
       Height: 72,
       Location: {
-        X: 102,
-        Y: 102,
+        X: 97,
+        Y: 97,
         IsEmpty: false
       },
       Size: {
@@ -149,19 +149,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 102,
-      Right: 174,
-      Bottom: 174,
-      Left: 102
+      Top: 97,
+      Right: 169,
+      Bottom: 169,
+      Left: 97
     },
     {
-      X: 204,
-      Y: 102,
+      X: 194,
+      Y: 97,
       Width: 72,
       Height: 72,
       Location: {
-        X: 204,
-        Y: 102,
+        X: 194,
+        Y: 97,
         IsEmpty: false
       },
       Size: {
@@ -170,19 +170,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 102,
-      Right: 276,
-      Bottom: 174,
-      Left: 204
+      Top: 97,
+      Right: 266,
+      Bottom: 169,
+      Left: 194
     },
     {
-      X: 306,
-      Y: 102,
+      X: 291,
+      Y: 97,
       Width: 72,
       Height: 72,
       Location: {
-        X: 306,
-        Y: 102,
+        X: 291,
+        Y: 97,
         IsEmpty: false
       },
       Size: {
@@ -191,19 +191,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 102,
-      Right: 378,
-      Bottom: 174,
-      Left: 306
+      Top: 97,
+      Right: 363,
+      Bottom: 169,
+      Left: 291
     },
     {
-      X: 408,
-      Y: 102,
+      X: 388,
+      Y: 97,
       Width: 72,
       Height: 72,
       Location: {
-        X: 408,
-        Y: 102,
+        X: 388,
+        Y: 97,
         IsEmpty: false
       },
       Size: {
@@ -212,19 +212,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 102,
-      Right: 480,
-      Bottom: 174,
-      Left: 408
+      Top: 97,
+      Right: 460,
+      Bottom: 169,
+      Left: 388
     },
     {
       X: 0,
-      Y: 204,
+      Y: 194,
       Width: 72,
       Height: 72,
       Location: {
         X: 0,
-        Y: 204,
+        Y: 194,
         IsEmpty: false
       },
       Size: {
@@ -233,19 +233,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 204,
+      Top: 194,
       Right: 72,
-      Bottom: 276,
+      Bottom: 266,
       Left: 0
     },
     {
-      X: 102,
-      Y: 204,
+      X: 97,
+      Y: 194,
       Width: 72,
       Height: 72,
       Location: {
-        X: 102,
-        Y: 204,
+        X: 97,
+        Y: 194,
         IsEmpty: false
       },
       Size: {
@@ -254,19 +254,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 204,
-      Right: 174,
-      Bottom: 276,
-      Left: 102
+      Top: 194,
+      Right: 169,
+      Bottom: 266,
+      Left: 97
     },
     {
-      X: 204,
-      Y: 204,
+      X: 194,
+      Y: 194,
       Width: 72,
       Height: 72,
       Location: {
-        X: 204,
-        Y: 204,
+        X: 194,
+        Y: 194,
         IsEmpty: false
       },
       Size: {
@@ -275,19 +275,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 204,
-      Right: 276,
-      Bottom: 276,
-      Left: 204
+      Top: 194,
+      Right: 266,
+      Bottom: 266,
+      Left: 194
     },
     {
-      X: 306,
-      Y: 204,
+      X: 291,
+      Y: 194,
       Width: 72,
       Height: 72,
       Location: {
-        X: 306,
-        Y: 204,
+        X: 291,
+        Y: 194,
         IsEmpty: false
       },
       Size: {
@@ -296,19 +296,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 204,
-      Right: 378,
-      Bottom: 276,
-      Left: 306
+      Top: 194,
+      Right: 363,
+      Bottom: 266,
+      Left: 291
     },
     {
-      X: 408,
-      Y: 204,
+      X: 388,
+      Y: 194,
       Width: 72,
       Height: 72,
       Location: {
-        X: 408,
-        Y: 204,
+        X: 388,
+        Y: 194,
         IsEmpty: false
       },
       Size: {
@@ -317,10 +317,10 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 204,
-      Right: 480,
-      Bottom: 276,
-      Left: 408
+      Top: 194,
+      Right: 460,
+      Bottom: 266,
+      Left: 388
     }
   ],
   Driver: {

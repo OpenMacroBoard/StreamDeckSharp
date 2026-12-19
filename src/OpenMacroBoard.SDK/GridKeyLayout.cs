@@ -18,18 +18,34 @@ public class GridKeyLayout : IKeyLayout
     /// <param name="keySize">Square key size (pixels)</param>
     /// <param name="gapSize">Distance between keys (pixels)</param>
     public GridKeyLayout(int countX, int countY, int keySize, int gapSize)
+        : this(countX, countY, keySize, gapSize, gapSize)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridKeyLayout"/> class for a board
+    /// whose columns of keys are not as far apart as its rows.
+    /// </summary>
+    /// <param name="countX">Number of keys in the x-coordinate (horizontal)</param>
+    /// <param name="countY">Number of keys in the y-coordinate (vertical)</param>
+    /// <param name="keySize">Square key size (pixels)</param>
+    /// <param name="gapSizeX">Distance between the columns of keys (pixels)</param>
+    /// <param name="gapSizeY">Distance between the rows of keys (pixels)</param>
+    public GridKeyLayout(int countX, int countY, int keySize, int gapSizeX, int gapSizeY)
     {
 #pragma warning disable SA1503, IDE0011 // Braces should not be omitted
         if (countX <= 0) throw new ArgumentOutOfRangeException(nameof(countX));
         if (countY <= 0) throw new ArgumentOutOfRangeException(nameof(countY));
         if (keySize <= 0) throw new ArgumentOutOfRangeException(nameof(keySize));
-        if (gapSize <= 0) throw new ArgumentOutOfRangeException(nameof(gapSize));
+        if (gapSizeX <= 0) throw new ArgumentOutOfRangeException(nameof(gapSizeX));
+        if (gapSizeY <= 0) throw new ArgumentOutOfRangeException(nameof(gapSizeY));
 #pragma warning restore SA1503, IDE0011
 
         CountX = countX;
         CountY = countY;
         KeySize = keySize;
-        GapSize = gapSize;
+        GapSizeX = gapSizeX;
+        GapSizeY = gapSizeY;
         Count = countX * countY;
 
         Area = this.GetFullArea();
@@ -44,7 +60,13 @@ public class GridKeyLayout : IKeyLayout
     public int KeySize { get; }
 
     /// <inheritdoc />
-    public int GapSize { get; }
+    public int GapSize => GapSizeX;
+
+    /// <inheritdoc />
+    public int GapSizeX { get; }
+
+    /// <inheritdoc />
+    public int GapSizeY { get; }
 
     /// <inheritdoc />
     public OmbRectangle Area { get; }
@@ -74,8 +96,7 @@ public class GridKeyLayout : IKeyLayout
             var y = keyIndex / CountX;
             var x = keyIndex % CountX;
 
-            var fullSize = KeySize + GapSize;
-            return new OmbRectangle(fullSize * x, fullSize * y, KeySize, KeySize);
+            return new OmbRectangle((KeySize + GapSizeX) * x, (KeySize + GapSizeY) * y, KeySize, KeySize);
         }
     }
 

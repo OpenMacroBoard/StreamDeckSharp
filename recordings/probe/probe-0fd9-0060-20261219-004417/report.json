@@ -1,0 +1,193 @@
+{
+  "Tool": "StreamDeckSharp.DeviceProbe",
+  "StartedUtc": "2026-12-18 23:40:46Z",
+  "OperatingSystem": "Microsoft Windows 10.0.26300",
+  "Facts": {
+    "VendorId": 4057,
+    "ProductId": 96,
+    "ProductName": "Stream Deck",
+    "Manufacturer": "Elgato Systems",
+    "UsbSerialNumber": "\u0001",
+    "DeviceRelease": "1.0",
+    "InputReportLength": 17,
+    "OutputReportLength": 8191,
+    "FeatureReportLength": 17,
+    "ReportDescriptor": "050C0901A101850105090901150025FF35004500650055007508950181022501450175019578810385A00A00FF25FF450075089510810285A10A00FF810285020A00FF96FE1F910285072501450175019580B10385080900A1000A00FF9501B104957FB10385099580B103850AB103850BB10385A3B1038503C1000900A1000A00FF25FF450075089510B1028504C1000900A1000A00FFB1028505C1000900A1000A00FFB1028506C1000900A1000A00FF9501B1022501450175019578B103C100C100",
+    "Reports": [
+      "Input report 0x01, 17 bytes",
+      "Input report 0xA0, 17 bytes",
+      "Input report 0xA1, 17 bytes",
+      "Output report 0x02, 8191 bytes",
+      "Feature report 0x07, 17 bytes",
+      "Feature report 0x08, 17 bytes",
+      "Feature report 0x09, 17 bytes",
+      "Feature report 0x0A, 17 bytes",
+      "Feature report 0x0B, 17 bytes",
+      "Feature report 0xA3, 17 bytes",
+      "Feature report 0x03, 17 bytes",
+      "Feature report 0x04, 17 bytes",
+      "Feature report 0x05, 17 bytes",
+      "Feature report 0x06, 17 bytes"
+    ],
+    "FeatureReports": [
+      {
+        "ReportId": "0x08",
+        "Bytes": "0800000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x07",
+        "Bytes": "0800000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x09",
+        "Bytes": "0800000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x0A",
+        "Bytes": "0800000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x0B",
+        "Bytes": "0800000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0xA3",
+        "Bytes": "A304000000000000000000000000000000",
+        "Text": "",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x03",
+        "Bytes": "0355AAD303010000000000000000000000",
+        "Text": "U",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x04",
+        "Bytes": "0455AAD404312E302E3139313230330000",
+        "Text": "U...1.0.191203",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x05",
+        "Bytes": "0455AAD404312E302E3139313230330000",
+        "Text": "U...1.0.191203",
+        "Error": ""
+      },
+      {
+        "ReportId": "0x06",
+        "Bytes": "0455AAD404312E302E3139313230330000",
+        "Text": "U...1.0.191203",
+        "Error": ""
+      }
+    ],
+    "UnitInformation": {
+      "Rows": 0,
+      "Columns": 0,
+      "KeyWidth": 0,
+      "KeyHeight": 0,
+      "ScreenWidth": 0,
+      "ScreenHeight": 0
+    },
+    "KnownToLibraryAs": "Stream Deck",
+    "KnownCountX": 5,
+    "KnownCountY": 3,
+    "KnownKeySize": 72,
+    "KnownGapX": 30,
+    "KnownGapY": 30
+  },
+  "Findings": [
+    {
+      "Step": "Keys",
+      "Result": "5 columns, 3 rows",
+      "Note": ""
+    },
+    {
+      "Step": "Key reports",
+      "Result": "one byte for each key, the first at offset 1",
+      "Note": ""
+    },
+    {
+      "Step": "Key numbers in reports",
+      "Result": "top left is 4, next column -1, next row \u002B5",
+      "Note": ""
+    },
+    {
+      "Step": "Images",
+      "Result": "protocol of the first Stream Deck, BMP (HidComDriverStreamDeck, which turns every image by 180 degrees itself), 72 x 72 pixels",
+      "Note": ""
+    },
+    {
+      "Step": "Image orientation",
+      "Result": "before it goes to the driver, an image has to be not turned",
+      "Note": ""
+    },
+    {
+      "Step": "Image size",
+      "Result": "72 x 72 pixels",
+      "Note": "DIFFERENT: the device says 0 x 0 in report 0x08"
+    },
+    {
+      "Step": "Key numbers for images",
+      "Result": "the same as in the reports",
+      "Note": ""
+    },
+    {
+      "Step": "Colors",
+      "Result": "right",
+      "Note": ""
+    },
+    {
+      "Step": "Brightness",
+      "Result": "works",
+      "Note": ""
+    },
+    {
+      "Step": "Logo",
+      "Result": "works",
+      "Note": ""
+    },
+    {
+      "Step": "Other input",
+      "Result": "the device has nothing but keys",
+      "Note": ""
+    },
+    {
+      "Step": "Other screens",
+      "Result": "not tried: only the main protocol has commands for them",
+      "Note": ""
+    },
+    {
+      "Step": "Whole screen image",
+      "Result": "not tried: only the main protocol has a command for it, and the test needs two rows and two columns",
+      "Note": ""
+    },
+    {
+      "Step": "Gap between columns",
+      "Result": "25 pixels, between 24 and 26.5 (from 25 answers: 6 against it, 0 times no difference)",
+      "Note": "the library has 30"
+    },
+    {
+      "Step": "Gap between rows",
+      "Result": "26 pixels, between 24.5 and 26.5 (from 25 answers: 6 against it, 0 times no difference)",
+      "Note": "the library has 30"
+    },
+    {
+      "Step": "Library (Stream Deck)",
+      "Result": "draws the keys right",
+      "Note": ""
+    }
+  ],
+  "Problem": "",
+  "OtherInputReports": []
+}

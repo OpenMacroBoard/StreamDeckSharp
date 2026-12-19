@@ -46,9 +46,20 @@ internal sealed class FakeStreamDeckHid : IStreamDeckHid
     /// </summary>
     public Queue<(byte Id, bool ReturnValue, byte[] FeatureData)> ReadFeatureResonseQueue { get; } = new();
 
+    /// <summary>
+    /// What this fake stream deck HID says about the feature reports it has. A report
+    /// that is not in here, or has null, is one the device does not tell about.
+    /// </summary>
+    public Dictionary<byte, bool?> KnownFeatureReports { get; } = [];
+
     public void Dispose()
     {
         log.WriteLine("Dispose()");
+    }
+
+    public bool? HasFeatureReport(byte id)
+    {
+        return KnownFeatureReports.GetValueOrDefault(id);
     }
 
     public bool ReadFeatureData(byte id, out byte[] data)

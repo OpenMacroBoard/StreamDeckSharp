@@ -29,12 +29,12 @@
       Left: 0
     },
     {
-      X: 112,
+      X: 108,
       Y: 0,
       Width: 80,
       Height: 80,
       Location: {
-        X: 112,
+        X: 108,
         Y: 0,
         IsEmpty: false
       },
@@ -45,17 +45,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 192,
+      Right: 188,
       Bottom: 80,
-      Left: 112
+      Left: 108
     },
     {
-      X: 224,
+      X: 216,
       Y: 0,
       Width: 80,
       Height: 80,
       Location: {
-        X: 224,
+        X: 216,
         Y: 0,
         IsEmpty: false
       },
@@ -66,18 +66,18 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 304,
+      Right: 296,
       Bottom: 80,
-      Left: 224
+      Left: 216
     },
     {
       X: 0,
-      Y: 112,
+      Y: 108,
       Width: 80,
       Height: 80,
       Location: {
         X: 0,
-        Y: 112,
+        Y: 108,
         IsEmpty: false
       },
       Size: {
@@ -86,19 +86,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 112,
+      Top: 108,
       Right: 80,
-      Bottom: 192,
+      Bottom: 188,
       Left: 0
     },
     {
-      X: 112,
-      Y: 112,
+      X: 108,
+      Y: 108,
       Width: 80,
       Height: 80,
       Location: {
-        X: 112,
-        Y: 112,
+        X: 108,
+        Y: 108,
         IsEmpty: false
       },
       Size: {
@@ -107,19 +107,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 112,
-      Right: 192,
-      Bottom: 192,
-      Left: 112
+      Top: 108,
+      Right: 188,
+      Bottom: 188,
+      Left: 108
     },
     {
-      X: 224,
-      Y: 112,
+      X: 216,
+      Y: 108,
       Width: 80,
       Height: 80,
       Location: {
-        X: 224,
-        Y: 112,
+        X: 216,
+        Y: 108,
         IsEmpty: false
       },
       Size: {
@@ -128,10 +128,10 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 112,
-      Right: 304,
-      Bottom: 192,
-      Left: 224
+      Top: 108,
+      Right: 296,
+      Bottom: 188,
+      Left: 216
     }
   ],
   Driver: {
@@ -142,6 +142,9 @@
     ExpectedInputReportLength: 65,
     KeyReportOffset: 1,
     FirmwareVersionFeatureId: 161,
+    FirmwareVersionFallbackFeatureIds: [
+      4
+    ],
     SerialNumberFeatureId: 3,
     FirmwareVersionReportSkip: 5,
     SerialNumberReportSkip: 5,

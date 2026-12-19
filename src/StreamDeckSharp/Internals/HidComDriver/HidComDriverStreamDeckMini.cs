@@ -1,5 +1,6 @@
 using OpenMacroBoard.SDK;
 using System;
+using System.Collections.Generic;
 
 namespace StreamDeckSharp.Internals.HidComDriver;
 
@@ -30,6 +31,9 @@ public sealed class HidComDriverStreamDeckMini
 
     /// <inheritdoc/>
     public byte FirmwareVersionFeatureId { get; init; } = 4;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<byte> FirmwareVersionFallbackFeatureIds { get; init; } = [];
 
     /// <inheritdoc/>
     public byte SerialNumberFeatureId => 3;

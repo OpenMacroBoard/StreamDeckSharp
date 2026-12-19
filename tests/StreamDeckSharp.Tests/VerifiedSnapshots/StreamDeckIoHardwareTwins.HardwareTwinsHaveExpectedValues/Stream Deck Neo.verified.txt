@@ -29,12 +29,12 @@
       Left: 0
     },
     {
-      X: 128,
+      X: 126,
       Y: 0,
       Width: 96,
       Height: 96,
       Location: {
-        X: 128,
+        X: 126,
         Y: 0,
         IsEmpty: false
       },
@@ -45,17 +45,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 224,
+      Right: 222,
       Bottom: 96,
-      Left: 128
+      Left: 126
     },
     {
-      X: 256,
+      X: 252,
       Y: 0,
       Width: 96,
       Height: 96,
       Location: {
-        X: 256,
+        X: 252,
         Y: 0,
         IsEmpty: false
       },
@@ -66,17 +66,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 352,
+      Right: 348,
       Bottom: 96,
-      Left: 256
+      Left: 252
     },
     {
-      X: 384,
+      X: 378,
       Y: 0,
       Width: 96,
       Height: 96,
       Location: {
-        X: 384,
+        X: 378,
         Y: 0,
         IsEmpty: false
       },
@@ -87,18 +87,18 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 480,
+      Right: 474,
       Bottom: 96,
-      Left: 384
+      Left: 378
     },
     {
       X: 0,
-      Y: 128,
+      Y: 126,
       Width: 96,
       Height: 96,
       Location: {
         X: 0,
-        Y: 128,
+        Y: 126,
         IsEmpty: false
       },
       Size: {
@@ -107,19 +107,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 128,
+      Top: 126,
       Right: 96,
-      Bottom: 224,
+      Bottom: 222,
       Left: 0
     },
     {
-      X: 128,
-      Y: 128,
+      X: 126,
+      Y: 126,
       Width: 96,
       Height: 96,
       Location: {
-        X: 128,
-        Y: 128,
+        X: 126,
+        Y: 126,
         IsEmpty: false
       },
       Size: {
@@ -128,19 +128,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 128,
-      Right: 224,
-      Bottom: 224,
-      Left: 128
+      Top: 126,
+      Right: 222,
+      Bottom: 222,
+      Left: 126
     },
     {
-      X: 256,
-      Y: 128,
+      X: 252,
+      Y: 126,
       Width: 96,
       Height: 96,
       Location: {
-        X: 256,
-        Y: 128,
+        X: 252,
+        Y: 126,
         IsEmpty: false
       },
       Size: {
@@ -149,19 +149,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 128,
-      Right: 352,
-      Bottom: 224,
-      Left: 256
+      Top: 126,
+      Right: 348,
+      Bottom: 222,
+      Left: 252
     },
     {
-      X: 384,
-      Y: 128,
+      X: 378,
+      Y: 126,
       Width: 96,
       Height: 96,
       Location: {
-        X: 384,
-        Y: 128,
+        X: 378,
+        Y: 126,
         IsEmpty: false
       },
       Size: {
@@ -170,10 +170,10 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 128,
-      Right: 480,
-      Bottom: 224,
-      Left: 384
+      Top: 126,
+      Right: 474,
+      Bottom: 222,
+      Left: 378
     }
   ],
   Driver: {
@@ -191,13 +191,13 @@
     KeyImageSize: 96,
     Rotation: 180,
     WindowArea: {
-      X: 116,
-      Y: 243,
+      X: 113,
+      Y: 253,
       Width: 248,
       Height: 58,
       Location: {
-        X: 116,
-        Y: 243,
+        X: 113,
+        Y: 253,
         IsEmpty: false
       },
       Size: {
@@ -206,55 +206,55 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 243,
-      Right: 364,
-      Bottom: 301,
-      Left: 116
+      Top: 253,
+      Right: 361,
+      Bottom: 311,
+      Left: 113
     },
     WindowUpdate: 0,
     WindowHasTouch: false,
     SensorAreas: [
       {
         X: 0,
-        Y: 243,
+        Y: 274,
         Width: 96,
-        Height: 58,
+        Height: 16,
         Location: {
           X: 0,
-          Y: 243,
+          Y: 274,
           IsEmpty: false
         },
         Size: {
           Width: 96,
-          Height: 58,
+          Height: 16,
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 243,
+        Top: 274,
         Right: 96,
-        Bottom: 301,
+        Bottom: 290,
         Left: 0
       },
       {
-        X: 384,
-        Y: 243,
+        X: 378,
+        Y: 274,
         Width: 96,
-        Height: 58,
+        Height: 16,
         Location: {
-          X: 384,
-          Y: 243,
+          X: 378,
+          Y: 274,
           IsEmpty: false
         },
         Size: {
           Width: 96,
-          Height: 58,
+          Height: 16,
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 243,
-        Right: 480,
-        Bottom: 301,
-        Left: 384
+        Top: 274,
+        Right: 474,
+        Bottom: 290,
+        Left: 378
       }
     ],
     FirstSensorIndex: 8,

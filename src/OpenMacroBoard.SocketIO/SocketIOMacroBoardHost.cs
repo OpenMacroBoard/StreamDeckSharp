@@ -66,10 +66,11 @@ public sealed class SocketIOMacroBoardHost : IDisposable
                 CountX = macroBoard.Keys.CountX,
                 CountY = macroBoard.Keys.CountY,
 
-                // even though in theory key width and height and the x and y distance
+                // even though in theory key width and height
                 // could be different, we don't really care and just use the x direction
                 KeySize = macroBoard.Keys.KeySize,
-                GapSize = macroBoard.Keys.GapSize,
+                GapSize = macroBoard.Keys.GapSizeX,
+                GapSizeY = macroBoard.Keys.GapSizeY == macroBoard.Keys.GapSizeX ? null : macroBoard.Keys.GapSizeY,
             },
         };
 

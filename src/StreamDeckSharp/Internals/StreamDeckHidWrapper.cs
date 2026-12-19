@@ -2,6 +2,7 @@ using HidSharp;
 using OpenMacroBoard.SDK;
 using StreamDeckSharp.Internals.HidComDriver;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -64,6 +65,7 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
     private readonly IStreamDeckHidComDriver hardwareInfo;
     private HidStream? dStream;
     private byte[] readReportBuffer = null!;
+    private HashSet<byte>? featureReportIds;
 
     public StreamDeckHidWrapper(HidDevice device, IStreamDeckHidComDriver hardwareInfo)
     {
@@ -95,6 +97,11 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
     public void Dispose()
     {
         DisposeConnection();
+    }
+
+    public bool? HasFeatureReport(byte id)
+    {
+        return featureReportIds?.Contains(id);
     }
 
     public bool ReadFeatureData(byte id, out byte[] data)
@@ -238,6 +245,31 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
         return false;
     }
 
+    [Conditional("DEBUG")]
+    private static void AssertLength(string kind, int found, int expected)
+    {
+        // An expected length of 0 says that nobody knows the length of this device yet.
+        Debug.Assert(
+            expected == 0 || found == expected,
+            $"{kind} report length unexpected. Found: {found}. Expected: {expected}"
+        );
+    }
+
+    private static HashSet<byte>? ReadFeatureReportIds(HidDevice device)
+    {
+        try
+        {
+            return [.. device.GetReportDescriptor().FeatureReports.Select(r => r.ReportID)];
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or UnauthorizedAccessException or NotImplementedException)
+        {
+            // Not every platform hands out the report descriptor.
+#pragma warning disable AV1135 // Do not return null for strings, collections or tasks: null says "not known"
+            return null;
+#pragma warning restore AV1135
+        }
+    }
+
     private void OpenConnection(HidDevice device)
     {
         if (device == null)
@@ -270,22 +302,12 @@ internal sealed class StreamDeckHidWrapper : IStreamDeckHid
         OutputReportLength = device.GetMaxOutputReportLength();
         FeatureReportLength = device.GetMaxFeatureReportLength();
 
-        Debug.Assert(
-            OutputReportLength == hardwareInfo.ExpectedOutputReportLength,
-            $"Output report length unexpected. Found: {OutputReportLength}. Expected: {hardwareInfo.ExpectedOutputReportLength}"
-        );
-
-        Debug.Assert(
-            FeatureReportLength == hardwareInfo.ExpectedFeatureReportLength,
-            $"Feature report length unexpected. Found: {FeatureReportLength}. Expected: {hardwareInfo.ExpectedFeatureReportLength}"
-        );
-
-        Debug.Assert(
-            inputReportLength == hardwareInfo.ExpectedInputReportLength,
-            $"Input report length unexpected. Found: {inputReportLength}. Expected: {hardwareInfo.ExpectedInputReportLength}"
-        );
+        AssertLength("Output", OutputReportLength, hardwareInfo.ExpectedOutputReportLength);
+        AssertLength("Feature", FeatureReportLength, hardwareInfo.ExpectedFeatureReportLength);
+        AssertLength("Input", inputReportLength, hardwareInfo.ExpectedInputReportLength);
 
         readReportBuffer = new byte[OutputReportLength];
+        featureReportIds = ReadFeatureReportIds(device);
     }
 
     private void RefreshConnection()

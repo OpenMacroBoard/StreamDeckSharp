@@ -76,8 +76,9 @@ internal static class Program
     }
 
     /// <summary>
-    /// A preset replaces the options for keys, dials and touch strip. The numbers are those
-    /// StreamDeckSharp uses for the devices the presets are named after.
+    /// A preset replaces the options for keys, dials and touch strip. The numbers are close to those
+    /// of the devices the presets are named after. The virtual board has one gap for columns
+    /// and rows, so the plus preset uses the gap between the columns of the device.
     /// </summary>
     private static bool TryApplyPreset(CommandLineOptions options, out string error)
     {
@@ -90,17 +91,17 @@ internal static class Program
 
         if (IsPreset(options, "plus"))
         {
-            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 120, 107);
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 120, 99);
             (options.Dials, options.TouchStrip) = (4, 100);
         }
         else if (IsPreset(options, "plus-xl"))
         {
-            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (9, 4, 112, 34);
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (9, 4, 112, 31);
             (options.Dials, options.TouchStrip) = (6, 100);
         }
         else if (IsPreset(options, "neo"))
         {
-            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 96, 32);
+            (options.KeysX, options.KeysY, options.KeySize, options.KeyGap) = (4, 2, 96, 30);
             (options.Dials, options.TouchStrip) = (0, 0);
         }
         else

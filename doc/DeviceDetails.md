@@ -13,7 +13,8 @@ The newer devices were implemented from Elgato's [Stream Deck HID API](https://d
 documentation. This is the list of what was checked with a device since and what is still an assumption.
 "Recorded" means: there is a run of the RecordingGuide example in the folder [recordings](../recordings/README.md)
 in which this library drove the device, the USB traffic was captured and a person answered what the device
-showed. The tests replay those recordings (`RecordingTests`).
+showed. The recordings are an archive: no test reads them. What was learned from one is a test with the bytes
+in it (`RecordedDeviceTests`, and the tests for serial number and firmware version).
 
 ### Recorded
 
@@ -52,14 +53,18 @@ For the Stream Deck + in addition:
 
 ### Still assumed
 
+Where the code differs from Elgato's documentation, or does something the documentation does not mention, is
+listed for each device in [DeviceAssumptions.md](DeviceAssumptions.md).
+
 - **Stream Deck Neo, Stream Deck + XL, Stream Deck Module 6**: everything. No device was recorded. For the
   + XL that includes the rotation of images (counterclockwise) and the 30 steps for a full turn of a dial
   (taken from the Stream Deck +); for the Neo the "Update Window Image" command (`0x0B`) and the lights of the
   touch sensors.
 - **Product IDs** `0x00A5` (MK.2 with scissor keys), `0x00B9` (Module 15), `0x00B3` (Mini "Discord edition"):
   from the documentation, assumed to behave like the device they are registered as.
-- **Positions and gaps** (`Area` of dials, touch strip, info screen and sensors, and the gaps between the keys)
-  of the Stream Deck +, + XL and Neo are estimates. A capture can not show them; the GapMeasureTool example can.
+- **Positions and gaps** of the Stream Deck +, + XL and Neo (`Area` of touch strip, info screen and sensors, and
+  the gaps between the keys) are from the diagrams of Elgato's documentation and were not measured; the positions
+  of the dials are estimates. A capture can not show them; the gap test of the DeviceProbe tool can measure the gaps.
 - **Transfer speed**: the limit of 1.5 MB/s for the Stream Deck +, + XL and Neo is taken from the MK.2. Whether
   they need it was not tested.
 - **Brightness report of the newer devices**: the bytes after the percent value (`23 B8 01 ...`, and

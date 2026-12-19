@@ -50,11 +50,22 @@ public interface IKeyLayout : IReadOnlyList<OmbRectangle>
     int CountY { get; }
 
     /// <summary>
-    /// Gets the gap between the keys.
+    /// Gets the gap between the keys. For a board whose columns are not as far apart as its
+    /// rows this is the gap between the columns (see <see cref="GapSizeX"/> and <see cref="GapSizeY"/>).
     /// </summary>
     /// <remarks>
     /// <para>In the rare case that the underlying board doesn't have
     /// a rectangular key layout this value might be an estimate, made up or wrong.</para>
     /// </remarks>
     int GapSize { get; }
+
+    /// <summary>
+    /// Gets the gap between the columns of keys.
+    /// </summary>
+    int GapSizeX => GapSize;
+
+    /// <summary>
+    /// Gets the gap between the rows of keys.
+    /// </summary>
+    int GapSizeY => GapSize;
 }

@@ -9,6 +9,8 @@
         public int CountY { get; set; }
         [Newtonsoft.Json.JsonProperty("g")]
         public int GapSize { get; set; }
+        [Newtonsoft.Json.JsonProperty("gy", NullValueHandling=Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int? GapSizeY { get; set; }
         [Newtonsoft.Json.JsonProperty("s")]
         public int KeySize { get; set; }
     }

@@ -24,7 +24,9 @@ public static class Hardware
         // | Stream Deck |
         // '-------------'
 
-        var streamDeckKeys = new GridKeyLayout(5, 3, 72, 30);
+        // The gap as measured by eye on a device with the DeviceProbe tool (25 and 26, good to about 2 pixels),
+        // and as measured exactly on an MK.2.
+        var streamDeckKeys = new GridKeyLayout(5, 3, 72, 25);
 
         StreamDeck =
             RegisterNewHardwareInternal(
@@ -40,7 +42,8 @@ public static class Hardware
                 ElgatoUsbId(0x0060)
             );
 
-        var streamDeckKeysNew = new GridKeyLayout(5, 3, 72, 32);
+        // The gap as measured on an MK.2 with the DeviceProbe tool, and as in the diagram of Elgato.
+        var streamDeckKeysNew = new GridKeyLayout(5, 3, 72, 25);
 
         StreamDeckMK2 =
             RegisterNewHardwareInternal(
@@ -76,10 +79,11 @@ public static class Hardware
         // | Stream Deck XL |
         // '----------------'
 
+        // The gaps as measured on a device with the DeviceProbe tool, and as in the diagram of Elgato.
         StreamDeckXL =
             RegisterNewHardwareInternal(
                 "Stream Deck XL",
-                new GridKeyLayout(8, 4, 96, 38),
+                new GridKeyLayout(8, 4, 96, 32, 39),
                 new HidComDriverStreamDeckJpeg()
                 {
                     KeyImageSize = 96,
@@ -93,29 +97,52 @@ public static class Hardware
         // | Stream Deck Mini |
         // '------------------'
 
-        StreamDeckMini =
+        // Elgato documents one protocol for the whole Mini family, with feature reports of
+        // 32 bytes and input reports of 65 bytes. The first Mini has 17 bytes for both. What
+        // is not known about the newer ones is listed in doc/DeviceAssumptions.md.
+        // The gap as in the diagram of Elgato (28 and 27 between columns, 28 between rows). Measured by eye on a
+        // first Mini with the DeviceProbe tool: 27 and 29, good to about 2 pixels.
+        var miniKeys = new GridKeyLayout(3, 2, 80, 28);
+
+        var firstMini =
             RegisterNewHardwareInternal(
                 "Stream Deck Mini",
-                new GridKeyLayout(3, 2, 80, 32),
+                miniKeys,
                 new HidComDriverStreamDeckMini()
                 {
                     KeyImageSize = 80,
                 },
-                ElgatoUsbId(0x0063),
-                ElgatoUsbId(0x0090),
-                ElgatoUsbId(0x00b3) // Discord edition
+                ElgatoUsbId(0x0063)
             );
 
-        // The 6-key module looks like a Mini to applications, but reports its firmware
-        // version differently and uses longer feature and input reports.
+        // The same device for applications (they open both with StreamDeckMini), but with
+        // longer feature reports. The length of the input reports is not known.
+        RegisterVariantInternal(
+            firstMini,
+            "Stream Deck Mini 2022",
+            new HidComDriverStreamDeckMini()
+            {
+                KeyImageSize = 80,
+                ExpectedFeatureReportLength = 32,
+                ExpectedInputReportLength = 0,
+            },
+            ElgatoUsbId(0x0090),
+            ElgatoUsbId(0x00b3) // Discord edition
+        );
+
+        StreamDeckMini = firstMini;
+
+        // The 6-key module looks like a Mini to applications. Elgato documents the firmware
+        // version in the feature report 0xA1; other software reads 0x04 as for the Mini.
         StreamDeckModule6 =
             RegisterNewHardwareInternal(
                 "Stream Deck Module 6",
-                new GridKeyLayout(3, 2, 80, 32),
+                miniKeys,
                 new HidComDriverStreamDeckMini()
                 {
                     KeyImageSize = 80,
                     FirmwareVersionFeatureId = 0xA1,
+                    FirmwareVersionFallbackFeatureIds = [0x04],
                     ExpectedFeatureReportLength = 32,
                     ExpectedInputReportLength = 65,
                 },
@@ -124,29 +151,33 @@ public static class Hardware
 
         // The devices below were implemented from Elgato's HID documentation
         // (https://docs.elgato.com/streamdeck/hid/). Only the Stream Deck + was checked with
-        // a device since (see doc/DeviceDetails.md and the folder recordings). Positions and
-        // gaps are estimates for all of them, and the transfer speed is limited to be safe.
+        // a device since (see doc/DeviceDetails.md and the folder recordings). The positions of
+        // keys, screens and sensors are those of the diagrams in that documentation, counted
+        // from the top left corner of the first key (the layout of this library starts there,
+        // and has one gap for all columns and one for all rows). The positions of the dials are
+        // estimates: no diagram has them. The transfer speed is limited to be safe.
+        // doc/DeviceAssumptions.md lists what nobody checked with a device yet.
 
         // .-----------------.
         // | Stream Deck Neo |
         // '-----------------'
 
-        // One 480 x 320 panel: two rows of keys, below them the info screen between
-        // the two touch sensors.
+        // One 480 x 320 panel: two rows of keys (the first one at 3, 9), below them the info
+        // screen between the two touch sensors.
         StreamDeckNeo =
             RegisterNewHardwareInternal(
                 "Stream Deck Neo",
-                new GridKeyLayout(4, 2, 96, 32),
+                new GridKeyLayout(4, 2, 96, 30),
                 new HidComDriverStreamDeckJpeg()
                 {
                     BytesPerSecondLimit = 1_500_000,
                     KeyImageSize = 96,
-                    WindowArea = new OmbRectangle(116, 243, 248, 58),
+                    WindowArea = new OmbRectangle(113, 253, 248, 58),
                     WindowUpdate = WindowUpdateCommand.FullWindow,
                     SensorAreas =
                     [
-                        new OmbRectangle(0, 243, 96, 58),
-                        new OmbRectangle(384, 243, 96, 58),
+                        new OmbRectangle(0, 274, 96, 16),
+                        new OmbRectangle(378, 274, 96, 16),
                     ],
                     FirstSensorIndex = 8,
                 },
@@ -157,19 +188,21 @@ public static class Hardware
         // | Stream Deck + |
         // '---------------'
 
+        // The first key is at 13, 12 on the 800 x 480 panel, and the touch strip begins 13 pixels
+        // left of it. The layout can not say that, so the strip begins with the first key.
         StreamDeckPlus =
             RegisterNewHardwareInternal(
                 "Stream Deck +",
-                new GridKeyLayout(4, 2, 120, 107),
+                new GridKeyLayout(4, 2, 120, 99, 40),
                 new HidComDriverStreamDeckJpeg()
                 {
                     BytesPerSecondLimit = 1_500_000,
                     KeyImageSize = 120,
                     Rotation = ImageRotation.None,
-                    WindowArea = new OmbRectangle(0, 380, 800, 100),
+                    WindowArea = new OmbRectangle(0, 368, 800, 100),
                     WindowUpdate = WindowUpdateCommand.PartialWindow,
                     WindowHasTouch = true,
-                    DialAreas = CreateDialRow(4, 60, 227, 510, 100),
+                    DialAreas = CreateDialRow(4, 60, 219, 498, 100),
                 },
                 ElgatoUsbId(0x0084)
             );
@@ -178,19 +211,21 @@ public static class Hardware
         // | Stream Deck + XL |
         // '------------------'
 
+        // The first key is at 11, 32 on the 1280 x 800 panel. The gaps are 31 and 32 pixels in
+        // turns between the columns, and 32, 30 and 32 between the rows.
         StreamDeckPlusXL =
             RegisterNewHardwareInternal(
                 "Stream Deck + XL",
-                new GridKeyLayout(9, 4, 112, 34),
+                new GridKeyLayout(9, 4, 112, 31),
                 new HidComDriverStreamDeckJpeg()
                 {
                     BytesPerSecondLimit = 1_500_000,
                     KeyImageSize = 112,
                     Rotation = ImageRotation.Rotate270,
-                    WindowArea = new OmbRectangle(40, 600, 1200, 100),
+                    WindowArea = new OmbRectangle(29, 642, 1200, 100),
                     WindowUpdate = WindowUpdateCommand.PartialWindow,
                     WindowHasTouch = true,
-                    DialAreas = CreateDialRow(6, 140, 200, 730, 100),
+                    DialAreas = CreateDialRow(6, 129, 200, 772, 100),
                 },
                 ElgatoUsbId(0x00c6)
             );
@@ -300,6 +335,24 @@ public static class Hardware
         }
 
         return internalReference;
+    }
+
+    /// <summary>
+    /// Registers product IDs of a device that applications see as <paramref name="hardware"/>
+    /// (the same keys, and <see cref="IUsbHidHardware.UsbIds"/> of it lists them), but that
+    /// needs another driver.
+    /// </summary>
+    internal static UsbHardwareIdAndDriver RegisterVariantInternal(
+        UsbHardwareIdAndDriver hardware,
+        string deviceName,
+        IStreamDeckHidComDriver driver,
+        params UsbVendorProductPair[] usbIds
+    )
+    {
+        var variant = RegisterNewHardwareInternal(deviceName, hardware.Keys, driver, usbIds);
+        hardware.AddVariantUsbIds(usbIds);
+
+        return variant;
     }
 
     internal static IEnumerable<UsbHardwareIdAndDriver> GetInternalStreamDeckHardwareInfos()

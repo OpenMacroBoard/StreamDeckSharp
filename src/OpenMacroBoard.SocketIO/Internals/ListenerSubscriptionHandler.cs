@@ -52,7 +52,7 @@ internal sealed class ListenerSubscriptionHandler : IDisposable
                     var deviceName = beaconInfo.MetaData.DeviceName;
 
                     var keys = beaconInfo.MetaData.Keys;
-                    var keyLayout = new GridKeyLayout(keys.CountX, keys.CountY, keys.KeySize, keys.GapSize);
+                    var keyLayout = new GridKeyLayout(keys.CountX, keys.CountY, keys.KeySize, keys.GapSize, keys.GapSizeY ?? keys.GapSize);
 
                     var devRef = new SocketIODeviceReference(
                         deviceName,

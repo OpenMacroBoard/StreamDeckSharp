@@ -34,7 +34,12 @@
     <ProjectReference Include="..\OpenMacroBoard.Meta.TestUtils\OpenMacroBoard.Meta.TestUtils.csproj" />
     <ProjectReference Include="..\..\src\OpenMacroBoard.SDK\OpenMacroBoard.SDK.csproj" />
     <ProjectReference Include="..\..\src\StreamDeckSharp\StreamDeckSharp.csproj" />
-    <ProjectReference Include="..\..\tools\StreamDeckSharp.CaptureTool\StreamDeckSharp.CaptureTool.csproj" />
+    <ProjectReference Include="..\..\tools\StreamDeckSharp.DeviceProbe\StreamDeckSharp.DeviceProbe.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reports cut out of the recordings, see RecordedDeviceTests -->
+    <None Include="RecordedReports\*.bin" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

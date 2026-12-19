@@ -29,12 +29,12 @@
       Left: 0
     },
     {
-      X: 227,
+      X: 219,
       Y: 0,
       Width: 120,
       Height: 120,
       Location: {
-        X: 227,
+        X: 219,
         Y: 0,
         IsEmpty: false
       },
@@ -45,17 +45,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 347,
+      Right: 339,
       Bottom: 120,
-      Left: 227
+      Left: 219
     },
     {
-      X: 454,
+      X: 438,
       Y: 0,
       Width: 120,
       Height: 120,
       Location: {
-        X: 454,
+        X: 438,
         Y: 0,
         IsEmpty: false
       },
@@ -66,17 +66,17 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 574,
+      Right: 558,
       Bottom: 120,
-      Left: 454
+      Left: 438
     },
     {
-      X: 681,
+      X: 657,
       Y: 0,
       Width: 120,
       Height: 120,
       Location: {
-        X: 681,
+        X: 657,
         Y: 0,
         IsEmpty: false
       },
@@ -87,18 +87,18 @@
       },
       IsEmpty: false,
       Top: 0,
-      Right: 801,
+      Right: 777,
       Bottom: 120,
-      Left: 681
+      Left: 657
     },
     {
       X: 0,
-      Y: 227,
+      Y: 160,
       Width: 120,
       Height: 120,
       Location: {
         X: 0,
-        Y: 227,
+        Y: 160,
         IsEmpty: false
       },
       Size: {
@@ -107,19 +107,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 227,
+      Top: 160,
       Right: 120,
-      Bottom: 347,
+      Bottom: 280,
       Left: 0
     },
     {
-      X: 227,
-      Y: 227,
+      X: 219,
+      Y: 160,
       Width: 120,
       Height: 120,
       Location: {
-        X: 227,
-        Y: 227,
+        X: 219,
+        Y: 160,
         IsEmpty: false
       },
       Size: {
@@ -128,19 +128,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 227,
-      Right: 347,
-      Bottom: 347,
-      Left: 227
+      Top: 160,
+      Right: 339,
+      Bottom: 280,
+      Left: 219
     },
     {
-      X: 454,
-      Y: 227,
+      X: 438,
+      Y: 160,
       Width: 120,
       Height: 120,
       Location: {
-        X: 454,
-        Y: 227,
+        X: 438,
+        Y: 160,
         IsEmpty: false
       },
       Size: {
@@ -149,19 +149,19 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 227,
-      Right: 574,
-      Bottom: 347,
-      Left: 454
+      Top: 160,
+      Right: 558,
+      Bottom: 280,
+      Left: 438
     },
     {
-      X: 681,
-      Y: 227,
+      X: 657,
+      Y: 160,
       Width: 120,
       Height: 120,
       Location: {
-        X: 681,
-        Y: 227,
+        X: 657,
+        Y: 160,
         IsEmpty: false
       },
       Size: {
@@ -170,10 +170,10 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 227,
-      Right: 801,
-      Bottom: 347,
-      Left: 681
+      Top: 160,
+      Right: 777,
+      Bottom: 280,
+      Left: 657
     }
   ],
   Driver: {
@@ -192,12 +192,12 @@
     Rotation: 0,
     WindowArea: {
       X: 0,
-      Y: 380,
+      Y: 368,
       Width: 800,
       Height: 100,
       Location: {
         X: 0,
-        Y: 380,
+        Y: 368,
         IsEmpty: false
       },
       Size: {
@@ -206,9 +206,9 @@
         IsEmpty: false
       },
       IsEmpty: false,
-      Top: 380,
+      Top: 368,
       Right: 800,
-      Bottom: 480,
+      Bottom: 468,
       Left: 0
     },
     WindowUpdate: 1,
@@ -217,12 +217,12 @@
     DialAreas: [
       {
         X: 10,
-        Y: 510,
+        Y: 498,
         Width: 100,
         Height: 100,
         Location: {
           X: 10,
-          Y: 510,
+          Y: 498,
           IsEmpty: false
         },
         Size: {
@@ -231,19 +231,19 @@
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 510,
+        Top: 498,
         Right: 110,
-        Bottom: 610,
+        Bottom: 598,
         Left: 10
       },
       {
-        X: 237,
-        Y: 510,
+        X: 229,
+        Y: 498,
         Width: 100,
         Height: 100,
         Location: {
-          X: 237,
-          Y: 510,
+          X: 229,
+          Y: 498,
           IsEmpty: false
         },
         Size: {
@@ -252,19 +252,19 @@
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 510,
-        Right: 337,
-        Bottom: 610,
-        Left: 237
+        Top: 498,
+        Right: 329,
+        Bottom: 598,
+        Left: 229
       },
       {
-        X: 464,
-        Y: 510,
+        X: 448,
+        Y: 498,
         Width: 100,
         Height: 100,
         Location: {
-          X: 464,
-          Y: 510,
+          X: 448,
+          Y: 498,
           IsEmpty: false
         },
         Size: {
@@ -273,19 +273,19 @@
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 510,
-        Right: 564,
-        Bottom: 610,
-        Left: 464
+        Top: 498,
+        Right: 548,
+        Bottom: 598,
+        Left: 448
       },
       {
-        X: 691,
-        Y: 510,
+        X: 667,
+        Y: 498,
         Width: 100,
         Height: 100,
         Location: {
-          X: 691,
-          Y: 510,
+          X: 667,
+          Y: 498,
           IsEmpty: false
         },
         Size: {
@@ -294,10 +294,10 @@
           IsEmpty: false
         },
         IsEmpty: false,
-        Top: 510,
-        Right: 791,
-        Bottom: 610,
-        Left: 691
+        Top: 498,
+        Right: 767,
+        Bottom: 598,
+        Left: 667
       }
     ],
     DialStepsPerTurn: 30
