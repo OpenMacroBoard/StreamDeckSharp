@@ -209,6 +209,59 @@ public class DeviceProbeTests
     }
 
     [Fact]
+    public void TouchButtonsTheirLightsAndAnInfoScreenAreFoundOut()
+    {
+        // As the Stream Deck Neo: two touch buttons that are reported after the keys, and between them a screen
+        // that only takes an image for all of it and wants it turned like the images of the keys.
+        var device = new SimulatedDevice(4, 2, isMain: true)
+        {
+            ImageSize = 96,
+            OrientationThatLooksRight = 2,
+            OtherButtons = 2,
+            PanelWidth = 480,
+            PanelHeight = 320,
+            WindowCommand = 0x0B,
+            WindowWidth = 248,
+            WindowHeight = 58,
+            WindowX = 116,
+            WindowY = 262,
+            WindowOrientationThatLooksRight = 2,
+            SaysItsSizes = true,
+        };
+
+        var report = device.RunProbe();
+
+        Result(report, "Keys").Should().Be("4 columns, 2 rows");
+        report.Findings.Single(f => f.Step == "Key reports").Note.Should().Be("2 more buttons than keys");
+
+        Result(report, "Other buttons").Should().Be("2, with the numbers 8, 9 in the key reports (in the order they were used, which should be from left to right)");
+        Result(report, "Lights of the other buttons").Should().StartWith("work with \"Fill Button with Color\"");
+        device.ButtonColors.Should().Equal(["08FF0000", "0900FF00", "08000000", "09000000"], "the first is made red and the second green, and then both dark again");
+
+        // The size the device says is tried first, so nothing is sent that it does not show.
+        report.Findings.Where(f => f.Step == "Other screens").Should().ContainSingle()
+            .Which.Result.Should().Be("248 x 58 pixels with command 0x0B (as the Stream Deck Neo): fills the screen");
+
+        report.Findings.Single(f => f.Step == "Other screen orientation").Result.Should().Be("before it is sent, an image has to be turned 180 degrees (Rotate180)");
+        report.Findings.Single(f => f.Step == "Other screen orientation").Note.Should().Be("the same as the images of the keys");
+
+        Result(report, "Other screen on the whole screen").Should().Be("248 x 58 pixels; of the whole screen it shows x = 116 to 363 (248 pixels) and y = 262 to 319 (58 pixels)");
+        ReportWriter.ToMarkdown(report).Should().Contain("screen 480 x 320, other screen 248 x 58 |");
+    }
+
+    [Fact]
+    public void AScreenThatShowsItsImageTurnedIsAskedAbout()
+    {
+        // The strip is filled by the first image, but only the fourth way to turn it can be read.
+        var device = new SimulatedDevice(5, 3, isMain: true) { OrientationThatLooksRight = 2, WindowOrientationThatLooksRight = 6 };
+
+        var finding = device.RunProbe().Findings.Single(f => f.Step == "Other screen orientation");
+
+        finding.Result.Should().Be("before it is sent, an image has to be mirrored left to right (FlipHorizontal), then turned 180 degrees (Rotate180)");
+        finding.Note.Should().Be("DIFFERENT: the images of the keys have to be turned 180 degrees (Rotate180)");
+    }
+
+    [Fact]
     public void ADeviceWithoutAnImageForTheWholeScreenSaysSo()
     {
         var report = new SimulatedDevice(8, 4, isMain: true) { ImageSize = 96 }.RunProbe();
@@ -300,7 +353,7 @@ public class DeviceProbeTests
     {
         // Every text the probe puts on a key has to be readable on 72 pixels: drawn whole,
         // and each pixel of a letter at least two pixels wide and high.
-        foreach (var text in new[] { "NAMES\nWRONG", "OTHER\nLCD\nTOO", "PRESS", "AGAIN", "144", "ALL\nOF IT" })
+        foreach (var text in new[] { "NAMES\nWRONG", "OTHER\nLCD\nTOO", "PRESS", "AGAIN", "144", "ALL\nOF IT", "SEEN\n12", "LIGHT\nUP", "OTHER\nCOLOR", "READS\nWELL", "SOME\nWHITE", "NOT\nTHERE" })
         {
             var pixelsOfLetters = text
                 .Where(c => c != '\n')
@@ -383,6 +436,7 @@ public class DeviceProbeTests
         private readonly Queue<ConsoleKey> keyboard = new();
         private readonly Random chance = new(12345);
         private bool lastImageWasForThisDevice;
+        private bool lastWindowImageWasForThisDevice;
         private int cornersAsked;
         private int keysPressed;
         private double? widthToTake;
@@ -429,9 +483,42 @@ public class DeviceProbeTests
         /// </summary>
         public string EscapeAt { get; init; }
 
+        /// <summary>
+        /// Gets the number of buttons that are no keys. The device reports them after its keys.
+        /// </summary>
+        public int OtherButtons { get; init; }
+
+        /// <summary>
+        /// Gets the command that fills the screen that is not a key: 0x0C for a part of it, 0x0B for all of it.
+        /// </summary>
+        public byte WindowCommand { get; init; } = 0x0C;
+
+        public int WindowWidth { get; init; } = 800;
+        public int WindowHeight { get; init; } = 100;
+
+        /// <summary>
+        /// Gets where the screen that is not a key begins on the whole screen.
+        /// </summary>
+        public int WindowX { get; init; } = 100;
+
+        public int WindowY { get; init; } = 480;
+        public int WindowOrientationThatLooksRight { get; init; }
+
+        /// <summary>
+        /// Gets a value indicating whether the device gives its sizes in the report 0x08.
+        /// </summary>
+        public bool SaysItsSizes { get; init; }
+
+        /// <summary>
+        /// Gets the colors that were set with "Fill Button with Color": the number of the button, red, green, blue.
+        /// </summary>
+        public List<string> ButtonColors { get; } = [];
+
         public int KeyImagesSent { get; private set; }
         public byte[] LastFeatureReport { get; private set; } = [];
         public string LastError => string.Empty;
+
+        private int ButtonsInReports => (countX * countY) + OtherButtons;
 
         public ProbeReport RunProbe()
         {
@@ -455,6 +542,12 @@ public class DeviceProbeTests
         public void ReadFeatureReports(DeviceFacts facts, bool includeSerialNumber, bool onlyUnitInformation)
         {
             keysPressed.Should().BeGreaterThan(0, "nothing is read from the device before its keys were tried");
+
+            if (SaysItsSizes)
+            {
+                // As the Neo: the row with the other screen is counted too.
+                facts.UnitInformation = new UnitInformation(countY + 1, countX, ImageSize, ImageSize, PanelWidth, PanelHeight, WindowWidth, WindowHeight);
+            }
         }
 
         public bool TryReadInput(TimeSpan timeout, out byte[] report)
@@ -485,12 +578,24 @@ public class DeviceProbeTests
                 KeyImagesSent++;
             }
 
+            // 02 0B: an image for all of the other screen. 02 0C: for a part of it, with the size at offset 6.
+            if (report[0] == 0x02 && report[1] is 0x0B or 0x0C)
+            {
+                lastWindowImageWasForThisDevice = report[1] == WindowCommand && (report[1] == 0x0B || (report[6] | (report[7] << 8)) == WindowWidth);
+            }
+
             return true;
         }
 
         public bool WriteFeature(byte[] report)
         {
             LastFeatureReport = report;
+
+            if (report[0] == 0x03 && report[1] == 0x06)
+            {
+                ButtonColors.Add(Convert.ToHexString(report[2..6]));
+            }
+
             return true;
         }
 
@@ -535,7 +640,7 @@ public class DeviceProbeTests
                 var corners = new[] { 0, countX - 1, last - (countX - 1), last };
 
                 // As seen with a Stream Deck XL: reports in which nothing is pressed come first.
-                input.Enqueue(Report(isMain ? 512 : 17, 0x01, 0x00, isMain ? (byte)(last + 1) : (byte)0));
+                input.Enqueue(Report(isMain ? 512 : 17, 0x01, 0x00, isMain ? (byte)ButtonsInReports : (byte)0));
                 Press(corners[cornersAsked++]);
             }
         }
@@ -554,7 +659,7 @@ public class DeviceProbeTests
         /// What is true on this device: gaps of 30 and 20 pixels, and on the screen 14 pixels before
         /// the first column and 32 or 33 between columns, 12 before the first row and 20 between rows.
         /// </summary>
-        private static double RealValue(string[] question)
+        private double RealValue(string[] question)
         {
             if (question[0] == "GAP")
             {
@@ -563,10 +668,10 @@ public class DeviceProbeTests
 
             var index = int.Parse(question[2], CultureInfo.InvariantCulture);
 
-            // The other screen, 800 x 100 pixels, begins at 100, 480 on the whole screen.
+            // The other screen: 800 x 100 pixels that begin at 100, 480 on the whole screen, if nothing else is said.
             if (question[1] is "WX" or "WY")
             {
-                return question[1] == "WX" ? 100 : 480;
+                return question[1] == "WX" ? WindowX : WindowY;
             }
 
             if (question[1] != "X")
@@ -591,10 +696,37 @@ public class DeviceProbeTests
             {
                 var half = halfQuestion.Split(':');
                 var index = int.Parse(half[2], CultureInfo.InvariantCulture);
-                var extent = half[1] switch { "WX" => 800, "WY" => 100, _ => ImageSize };
+                var extent = half[1] switch { "WX" => WindowWidth, "WY" => WindowHeight, _ => ImageSize };
                 var middle = (index * ImageSize) + RealValue(["PLACE", half[1], half[2]]) + (extent / 2.0);
 
                 Press(keys[middle < int.Parse(half[3], CultureInfo.InvariantCulture) ? "WHITE" : "BLACK"]);
+                return;
+            }
+
+            // The whole screen is white before a place (BEGIN) or from it on (END): white is seen on the other
+            // screen if one of its pixels is white.
+            if (keys.Keys.FirstOrDefault(k => k.StartsWith("EDGE:", StringComparison.Ordinal)) is { } edgeQuestion)
+            {
+                var edge = edgeQuestion.Split(':');
+                var at = int.Parse(edge[3], CultureInfo.InvariantCulture);
+                var first = edge[1] == "X" ? WindowX : WindowY;
+                var end = first + (edge[1] == "X" ? WindowWidth : WindowHeight);
+
+                var isWhiteSeen = edge[2] == "BEGIN" ? at > first : at < end;
+
+                Press(keys[isWhiteSeen ? "WHITE" : "BLACK"]);
+                return;
+            }
+
+            // The buttons that are no keys are used from left to right, then DONE is pressed.
+            if (keys.ContainsKey("BUTTONS"))
+            {
+                for (var button = 0; button < OtherButtons; button++)
+                {
+                    Press((countX * countY) + button);
+                }
+
+                Press(keys["DONE"]);
                 return;
             }
 
@@ -652,7 +784,7 @@ public class DeviceProbeTests
             // What a person would press, the first that is on the keys right now.
             var wanted = new[]
             {
-                $"F{OrientationThatLooksRight}", $"{ImageSize}", "PRESS", "FIT", "SEEN", "DONE", "TOO", "FULL", "DARK", "POSITIONS", "ALL", "WINDOW", "GAPS", "GOOD", "PINK", Probe.StartKey, Probe.MoreKey,
+                $"F{OrientationThatLooksRight}", $"{ImageSize}", "PRESS", "FIT", "SEEN", "LIT", "DONE", "TOO", "FULL", $"UPRIGHT{WindowOrientationThatLooksRight}", "TURN", "DARK", "POSITIONS", "ALL", "WINDOW", "GAPS", "GOOD", "PINK", Probe.StartKey, Probe.MoreKey,
             };
 
             var name = wanted.First(keys.ContainsKey);
@@ -667,6 +799,11 @@ public class DeviceProbeTests
             {
                 case "PINK" when !lastImageWasForThisDevice:
                     keyboard.Enqueue(ConsoleKey.N);
+                    return;
+
+                case "FULL" when !lastWindowImageWasForThisDevice:
+                    // Nothing came on the other screen.
+                    Press(keys["DARK"]);
                     return;
 
                 case "DONE" when isMain:
@@ -686,7 +823,7 @@ public class DeviceProbeTests
 
         private void Press(int key)
         {
-            var count = countX * countY;
+            var count = ButtonsInReports;
             var offset = isMain ? 4 : 1;
             var released = new byte[isMain ? 512 : 17];
             released[0] = 0x01;

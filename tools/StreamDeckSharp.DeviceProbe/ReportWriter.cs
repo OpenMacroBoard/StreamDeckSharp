@@ -55,7 +55,8 @@ internal static class ReportWriter
 
         if (facts.UnitInformation is { } unit)
         {
-            lines.Add($"| Unit information (report 0x08) | {unit.Columns} columns, {unit.Rows} rows, keys {unit.KeyWidth} x {unit.KeyHeight}, screen {unit.ScreenWidth} x {unit.ScreenHeight} |");
+            var other = unit.WindowWidth > 0 ? $", other screen {unit.WindowWidth} x {unit.WindowHeight}" : string.Empty;
+            lines.Add($"| Unit information (report 0x08) | {unit.Columns} columns, {unit.Rows} rows, keys {unit.KeyWidth} x {unit.KeyHeight}, screen {unit.ScreenWidth} x {unit.ScreenHeight}{other} |");
         }
 
         lines.AddRange([string.Empty, "## What was found out", string.Empty, "| What | Result | Note |", "|---|---|---|"]);

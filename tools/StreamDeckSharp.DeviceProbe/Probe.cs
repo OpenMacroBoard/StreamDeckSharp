@@ -46,14 +46,20 @@ internal sealed class Probe
     private readonly InputReader reader;
     private readonly ProbeReport report = new();
 
+    /// <summary>
+    /// The numbers of the buttons that are no keys, as they are in the key reports, in the order a person used them.
+    /// </summary>
+    private readonly List<int> otherButtons = [];
+
     private ProbeScreen? screen;
+    private string about = string.Empty;
     private bool textWorks;
     private bool imagesWork;
     private bool includeSerialNumber;
     private int keysSeen;
     private int lastPressed = -1;
     private (int Width, int Height, Orientation Orientation)? panel;
-    private (WindowUpdateCommand Command, int Width, int Height)? window;
+    private Window? window;
 
     public Probe(IProbeTarget target, IProbeConsole console)
     {
@@ -94,6 +100,8 @@ internal sealed class Probe
                 CheckColors();
                 CheckBrightness();
                 CheckLogo();
+                CheckOtherButtons();
+                CheckButtonLights();
                 CollectOtherInput();
                 FindOtherScreens();
                 FindPanel();
@@ -179,6 +187,21 @@ internal sealed class Probe
         report.Findings.Add(new Finding(step, result, note));
     }
 
+    /// <summary>
+    /// Begins a test: from now on the computer shows its name and why it is done above every instruction.
+    /// </summary>
+    /// <param name="title">The name of the test.</param>
+    /// <param name="why">What the test is for, in one or two sentences.</param>
+    private void Begin(string title, string why)
+    {
+        about = $"{title.ToUpperInvariant()}\nWhy this test: {why}\n{new string('-', 60)}";
+    }
+
+    private void Say(string text)
+    {
+        console.Say(about.Length == 0 ? text : $"{about}\n\n{text}");
+    }
+
     // ---------------------------------------------------------------------------------------
     // Step 1: the keys. Nothing is known yet, so the instructions are on the computer.
     // ---------------------------------------------------------------------------------------
@@ -199,7 +222,7 @@ internal sealed class Probe
         {
             var last = reports.Count > 0 ? $"\n(Reports from the device: {reports.Count}. The last one: {Describe(reports[^1])})" : string.Empty;
 
-            console.Say(
+            Say(
                 "Press every key of the device once, in any order.\n\n" +
                 $"Different keys seen: {seen.Count}\n" +
                 last + "\n\n" +
@@ -248,7 +271,7 @@ internal sealed class Probe
 
     private bool AskYesNo(string text)
     {
-        console.Say(text);
+        Say(text);
 
         while (true)
         {
@@ -281,11 +304,15 @@ internal sealed class Probe
         var all = new List<byte[]>();
         var presses = new List<byte[]>();
 
+        Begin("Every key", "Before anything is sent to the device, this shows that the computer hears it, and whether it hears all of its keys.");
+
         if (!TryCountKeys(all))
         {
             Stop("Keys", "not every key was seen when it was pressed", string.Join(" | ", all.Take(60).Select(Describe)));
             return false;
         }
+
+        Begin("Corners", "The keys in the four corners say how many columns and rows the device has, where the keys are in a report, and how the device numbers them.");
 
         for (var index = 0; index < corners.Length; index++)
         {
@@ -295,7 +322,7 @@ internal sealed class Probe
                 all.Add(old);
             }
 
-            console.Say(
+            Say(
                 $"Good. Now press the key in the {corners[index]} corner of the device. ({index + 1} of 4)\n\n" +
                 "(Only one row of keys? Then top and bottom are the same key.)\n" +
                 "(Nothing happens? ESC ends the test and writes down what is known.)"
@@ -411,6 +438,8 @@ internal sealed class Probe
         var candidates = ImageCandidates().ToList();
         var tried = 0;
 
+        Begin("Images", "There are three ways to send an image to a Stream Deck. This finds the one this device understands, and then how an image has to be turned so that it is upright.");
+
         foreach (var (protocol, size) in candidates)
         {
             tried++;
@@ -504,7 +533,7 @@ internal sealed class Probe
 
     private bool AskIfPink(string way)
     {
-        console.Say(
+        Say(
             way + "\n\n" +
             "Look at the device: is ONE of its keys PINK now, all over?\n" +
             "Stripes, noise or a key that is only partly pink mean NO.\n\n" +
@@ -543,6 +572,8 @@ internal sealed class Probe
 
     private void FindImageSize()
     {
+        Begin("Image size", "An image that is too large is cut off, and one that is too small leaves an edge free or is blown up. This finds the size at which a key shows all of an image, pixel for pixel.");
+
         var items = KeySizes
             .Select(s => new Item(new Canvas(s, s).Frame(2, Rgb.White).Text($"{s}", Rgb.White), $"{s}"))
             .ToList();
@@ -580,7 +611,8 @@ internal sealed class Probe
         var positions = new[] { 0, grid.Count - 1, grid.Count / 2, grid.CountX - 1, grid.Count - grid.CountX }.Distinct().OrderBy(p => p == lastPressed).ToList();
         var wrong = new List<string>();
 
-        console.Say("Press the key that says PRESS.");
+        Begin("Key numbers", "A device can number its keys for images in another way than for presses. This checks that an image goes to the key that reports the press.");
+        Say("Press the key that says PRESS.");
         Screen.Fill(Rgb.Black);
 
         foreach (var position in positions)
@@ -624,7 +656,7 @@ internal sealed class Probe
         var at = lastPressed == 0 ? Screen.Grid.Count / 2 : 0;
 
         start.Prepare?.Invoke();
-        console.Say(start.Say);
+        Say(start.Say);
 
         for (var position = 0; position < Screen.Grid.Count; position++)
         {
@@ -658,6 +690,8 @@ internal sealed class Probe
     {
         var size = Screen.Size;
 
+        Begin("Colors", "Some devices want red and blue the other way round. This checks that colors arrive as they were sent.");
+
         var chosen = Choose(
             "Do the names on the three colored keys fit their colors?",
             [
@@ -675,6 +709,8 @@ internal sealed class Probe
     private void CheckBrightness()
     {
         var size = Screen.Size;
+
+        Begin("Brightness", "The command for the brightness is not the same for all devices. This checks that the one the probe took for this device works.");
 
         var chosen = Choose(
             "Did the device get darker when you pressed the key?",
@@ -708,6 +744,8 @@ internal sealed class Probe
     {
         var size = Screen.Size;
 
+        Begin("Logo", "The library shows the logo of the device when an application lets go of it. This checks that the command for it works.");
+
         var chosen = Choose(
             "Did the device show its logo (the picture it shows when it is plugged in)?",
             [
@@ -721,13 +759,143 @@ internal sealed class Probe
         Add("Logo", chosen switch { 0 => "works", 1 => "NO logo to see", _ => "can't tell" });
     }
 
+    // ---------------------------------------------------------------------------------------
+    // Buttons that are no keys, like the two touch buttons of the Stream Deck Neo. A device
+    // of the main protocol says in every key report how many buttons it has, and reports them
+    // after its keys. They show nothing, so the keys say what was seen.
+    // ---------------------------------------------------------------------------------------
+
+    private void CheckOtherButtons()
+    {
+        const string step = "Other buttons";
+
+        var grid = Screen.Grid;
+        var size = Screen.Size;
+        var more = (reader.Format?.Count ?? 0) - grid.Count;
+
+        if (more <= 0)
+        {
+            return;
+        }
+
+        // Not where the last key was pressed, so a late press does not end it.
+        var done = lastPressed == grid.Count - 1 ? 0 : grid.Count - 1;
+        var counter = done == 0 ? 1 : 0;
+
+        Begin("Other buttons", "Some devices have buttons that are no keys, like the two touch buttons of the Stream Deck Neo. The device reports them like keys, but they show no image. This finds which numbers they have.");
+
+        Say(
+            $"The device reports {more} more buttons than it has keys.\n\n" +
+            "Touch or press everything on the device that is not a key and not a dial, for example touch buttons next to a small screen.\n" +
+            "One after the other, from LEFT to RIGHT. The key SEEN counts them.\n\n" +
+            "Then press DONE. (The device has nothing like that? Press DONE at once.)"
+        );
+
+        Screen.Fill(Rgb.Black);
+        Screen.ShowKey(counter, Label(size, "SEEN\n0", Rgb.DarkBlue));
+        Screen.ShowKey(done, Label(size, "DONE", Rgb.DarkGreen));
+
+        Settle();
+        PageShown?.Invoke(new Dictionary<string, int> { ["BUTTONS"] = counter, ["DONE"] = done });
+
+        while (true)
+        {
+            if (reader.WaitForKeyDown(Poll) is { } index)
+            {
+                if (grid.Position(index) is { } position)
+                {
+                    lastPressed = position;
+
+                    if (position == done)
+                    {
+                        break;
+                    }
+                }
+                else if (!otherButtons.Contains(index))
+                {
+                    otherButtons.Add(index);
+                    Screen.ShowKey(counter, Label(size, $"SEEN\n{otherButtons.Count}", Rgb.DarkBlue));
+                }
+            }
+
+            StopOnEscape();
+        }
+
+        var result = otherButtons.Count == 0
+            ? "none was used"
+            : $"{otherButtons.Count}, with the numbers {string.Join(", ", otherButtons)} in the key reports (in the order they were used, which should be from left to right)";
+
+        Add(step, result, $"the key reports have room for {more} more buttons than keys");
+    }
+
+    private void CheckButtonLights()
+    {
+        const string step = "Lights of the other buttons";
+
+        if (otherButtons.Count == 0)
+        {
+            return;
+        }
+
+        if (Screen.Protocol != ImageProtocol.MainJpeg)
+        {
+            Add(step, "not tried: only the main protocol has a command for them");
+            return;
+        }
+
+        Begin("Lights of the other buttons", "A button that is no key can have a light of one color. This checks that the command for it works on this device, and that each color goes to the right button.");
+
+        var size = Screen.Size;
+        var colors = new (Rgb Color, string Name)[] { (Rgb.Red, "RED"), (Rgb.Green, "GREEN"), (Rgb.Blue, "BLUE") };
+
+        var said = string.Join(", ", otherButtons.Select((_, index) => $"number {index + 1} {colors[index % colors.Length].Name}"));
+        var wanted = $"In the order you used them just now, the buttons that are no keys should light up like this: {said}.";
+
+        var chosen = Choose(
+            $"Did the buttons light up like that? {wanted}",
+            [
+                new Item(Label(size, "AS\nSAID", Rgb.DarkGreen), "LIT"),
+                new Item(Label(size, "OTHER\nCOLOR", Rgb.Gray), "MIXED"),
+                new Item(Label(size, "NO\nLIGHT", Rgb.Gray), "UNLIT"),
+            ],
+            action: () =>
+            {
+                for (var index = 0; index < otherButtons.Count; index++)
+                {
+                    Screen.ShowButtonColor(otherButtons[index], colors[index % colors.Length].Color);
+                }
+            },
+            start: new Start("LIGHT\nUP", $"Press the key LIGHT UP and look at the buttons that are no keys. {wanted}")
+        );
+
+        foreach (var button in otherButtons)
+        {
+            Screen.ShowButtonColor(button, Rgb.Black);
+        }
+
+        const string command = "\"Fill Button with Color\" (feature report 03 06, then the number of the button, red, green, blue)";
+
+        var result = chosen switch
+        {
+            0 => $"work with {command}",
+            1 => $"light up with {command}, but NOT in the colors or at the buttons that were sent",
+            2 => $"NO light to see with {command}",
+            _ => "can't tell",
+        };
+
+        Add(step, result, "the probe made them dark again");
+    }
+
     private void CollectOtherInput()
     {
         var before = reader.OtherReports.Count;
         var size = Screen.Size;
 
+        Begin("Other input", "Dials and touch screens send reports of their own. All of them are kept in the report, so that it can be seen how this device says what was turned, pushed or touched.");
+
         var chosen = Choose(
-            "Use everything on the device that is not a key: turn and push each dial, touch and swipe each screen. Then press DONE.",
+            (otherButtons.Count > 0 ? "Use everything else on the device that is not a key" : "Use everything on the device that is not a key") +
+            ": turn and push each dial, touch and swipe each screen. Then press DONE.",
             [
                 new Item(Label(size, "DONE", Rgb.DarkGreen), "DONE"),
                 new Item(Label(size, "KEYS\nONLY", Rgb.Gray), "ONLY"),
@@ -738,7 +906,7 @@ internal sealed class Probe
 
         Add(
             "Other input",
-            chosen switch { 0 => $"{count} reports, see the end of this file", 1 => "the device has nothing but keys", _ => "can't tell" },
+            chosen switch { 0 => $"{count} reports, see the end of this file", 1 => otherButtons.Count > 0 ? "nothing else" : "the device has nothing but keys", _ => "can't tell" },
             chosen == 1 && count > 0 ? $"but {count} reports came that are no key reports" : string.Empty
         );
     }
@@ -752,6 +920,8 @@ internal sealed class Probe
             Add("Other screens", "not tried: only the main protocol has commands for them");
             return;
         }
+
+        Begin("Other screens", "A touch strip or a small info screen takes its image with another command than the keys, and in its own size. This finds the command and the size that fill it.");
 
         var has = Choose(
             "Does the device have a screen that is not a key, like a strip or a small info screen?",
@@ -767,35 +937,137 @@ internal sealed class Probe
             return;
         }
 
-        var candidates = new (WindowUpdateCommand Command, int Width, int Height, string Name)[]
+        var candidates = new List<(WindowUpdateCommand Command, int Width, int Height, string Name)>
         {
             (WindowUpdateCommand.PartialWindow, 800, 100, "command 0x0C (as the Stream Deck +)"),
             (WindowUpdateCommand.PartialWindow, 1200, 100, "command 0x0C (as the Stream Deck + XL)"),
             (WindowUpdateCommand.FullWindow, 248, 58, "command 0x0B (as the Stream Deck Neo)"),
         };
 
+        // What the device says about itself first: the Stream Deck + and the Neo have the size of this screen in report 0x08.
+        if (Facts.UnitInformation is { WindowWidth: > 0, WindowHeight: > 0 } unit)
+        {
+            var said = candidates.Where(c => c.Width == unit.WindowWidth && c.Height == unit.WindowHeight).ToList();
+
+            if (said.Count == 0)
+            {
+                said =
+                [
+                    (WindowUpdateCommand.PartialWindow, unit.WindowWidth, unit.WindowHeight, "command 0x0C (the size is from report 0x08)"),
+                    (WindowUpdateCommand.FullWindow, unit.WindowWidth, unit.WindowHeight, "command 0x0B (the size is from report 0x08)"),
+                ];
+            }
+
+            candidates = [.. said, .. candidates.Except(said)];
+        }
+
+        (WindowUpdateCommand Command, int Width, int Height)? partly = null;
+        var number = 0;
+
         foreach (var (command, width, height, name) in candidates)
         {
-            var image = new Canvas(width, height).Fill(Rgb.DarkBlue).Frame(4, Rgb.White).Text("LCD", Rgb.White);
+            // Each try has its own number: a screen keeps what an earlier try left on it, and a try that
+            // shows nothing must not be taken for the one before it.
+            number++;
+
+            var image = new Canvas(width, height).Fill(Rgb.DarkBlue).Frame(4, Rgb.White).Text($"LCD {number}", Rgb.White);
 
             var chosen = Choose(
-                "Look at the other screen. Is all of it blue, with a white frame all around and LCD in its middle?",
+                $"Look at the other screen. Does it show LCD {number} now, and is all of it blue, with a white frame all around and LCD {number} in its middle?\n" +
+                "(The text may be upside down or mirrored; that is asked later.)\n\n" +
+                "ALL OF IT:  yes, with the frame at all four sides.\n" +
+                $"ONLY PART:  LCD {number} or its blue is there, but a part of the frame is missing or a part of the screen shows something else.\n" +
+                $"NOT THERE:  the screen did not change, or it shows another number than {number}.",
                 [
                     new Item(Label(size, "ALL\nOF IT", Rgb.DarkGreen), "FULL"),
                     new Item(Label(size, "ONLY\nPART", Rgb.Gray), "PART"),
-                    new Item(Label(size, "NO\nBLUE", Rgb.Gray), "DARK"),
+                    new Item(Label(size, "NOT\nTHERE", Rgb.Gray), "DARK"),
                 ],
                 action: () => Screen.ShowWindow(command, image)
             );
+
+            if (chosen == 1)
+            {
+                partly ??= (command, width, height);
+            }
 
             var result = chosen switch { 0 => "fills the screen", 1 => "fills a part of the screen", 2 => "shows nothing", _ => "can't tell" };
             Add("Other screens", $"{width} x {height} pixels with {name}: {result}");
 
             if (chosen == 0)
             {
-                // Only a command that can draw a part of the screen lets its place be measured later.
-                window = command == WindowUpdateCommand.PartialWindow ? (command, width, height) : null;
+                // The image was sent as it is. That it fills the screen does not say that it is the right way round.
+                window = new Window(command, width, height, FindWindowOrientation(command, width, height) ?? default);
                 return;
+            }
+        }
+
+        // Nothing filled the screen. What filled a part of it still says how images are turned and where the screen is.
+        if (partly is { } part)
+        {
+            Add("Other screens", $"the probe went on with {part.Width} x {part.Height} pixels, the first that filled a part of the screen");
+            window = new Window(part.Command, part.Width, part.Height, FindWindowOrientation(part.Command, part.Width, part.Height) ?? default);
+        }
+    }
+
+    /// <summary>
+    /// Shows a text on the other screen, turned and mirrored in one way after the other, until
+    /// the person says that it can be read.
+    /// </summary>
+    /// <returns>How an image has to be turned, or null if the person can't tell.</returns>
+    private Orientation? FindWindowOrientation(WindowUpdateCommand command, int width, int height)
+    {
+        const string step = "Other screen orientation";
+
+        var size = Screen.Size;
+        var image = new Canvas(width, height).Fill(Rgb.DarkBlue).Frame(4, Rgb.White).Text("LCD", Rgb.White);
+        var all = Orientation.All.ToList();
+
+        // Most likely first: as the images of the keys. Then the ways that keep the shape of the image.
+        var order = all
+            .OrderBy(o => o != Screen.Orientation)
+            .ThenBy(o => o.QuarterTurns % 2)
+            .ThenBy(o => o.IsMirrored)
+            .ToList();
+
+        Begin("Other screen orientation", "That an image fills the screen does not say that it is the right way round. This finds how an image has to be turned so that it can be read there.");
+
+        var tries = -1;
+
+        while (true)
+        {
+            tries++;
+
+            var orientation = order[tries % order.Count];
+
+            Screen.ShowWindow(command, image, orientation);
+
+            var chosen = Choose(
+                "Look at the other screen again: can LCD be read there the normal way? Not upside down, not on its side, not mirrored.\n\n" +
+                "READS WELL:  yes.\n" +
+                "TURN IT:     no. The screen then shows it in another way; press it until LCD reads well.\n" +
+                $"(Way {(tries % order.Count) + 1} of {order.Count}. After the last one the first comes again. Some ways may show nothing.)",
+                [
+                    new Item(Label(size, "READS\nWELL", Rgb.DarkGreen), $"UPRIGHT{all.IndexOf(orientation)}"),
+                    new Item(Label(size, "TURN\nIT", Rgb.DarkBlue), "TURN"),
+                ]
+            );
+
+            if (chosen == 0)
+            {
+                Add(
+                    step,
+                    $"before it is sent, an image has to be {orientation}",
+                    orientation == Screen.Orientation ? "the same as the images of the keys" : $"DIFFERENT: the images of the keys have to be {Screen.Orientation}"
+                );
+
+                return orientation;
+            }
+
+            if (chosen != 1)
+            {
+                Add(step, "can't tell");
+                return null;
             }
         }
     }
@@ -833,15 +1105,32 @@ internal sealed class Probe
             new[] { (480, 272), (480, 320), (800, 480), (1024, 600), (1280, 800) }
                 .Where(c => c.Item1 >= grid.CountX * size && c.Item2 >= grid.CountY * size && !candidates.Contains(c)));
 
+        Begin("Whole screen", "Most devices have one large screen behind all keys. If the device takes one image for all of it, the places of the keys and of other screens can be measured exactly afterwards.");
+
         WaitForStart(new Start("WHOLE\nSCREEN", "Next: one image for the whole screen behind the keys, if the device can do that."), size);
 
         foreach (var (width, height) in candidates)
         {
-            // White for one key in a corner, wherever the keys are on the screen: not more than a key and a quarter.
-            var white = size * 5 / 4;
-            var image = new Canvas(width, height)
-                .Fill(Rgb.DarkGreen)
-                .FillRect(0, 0, Math.Min(white, width / grid.CountX), Math.Min(white, height / grid.CountY), Rgb.White);
+            // Arrows all over the screen that point to its top left corner. Nothing is known about where the keys
+            // are on the screen (the Neo and the + have more below them), so no single place can be marked for one
+            // key; but every key shows an arrow or two, wherever it is.
+            var image = new Canvas(width, height).Fill(Rgb.DarkGreen);
+            var cell = size * 2 / 3;
+            var margin = cell / 5;
+            var thickness = Math.Max(3, cell / 12);
+
+            for (var top = 0; top < height; top += cell)
+            {
+                for (var left = 0; left < width; left += cell)
+                {
+                    var (tipX, tipY) = (left + margin, top + margin);
+
+                    image
+                        .Line(left + cell - margin, top + cell - margin, tipX, tipY, thickness, Rgb.White)
+                        .Line(tipX, tipY, tipX + (cell * 2 / 5), tipY, thickness, Rgb.White)
+                        .Line(tipX, tipY, tipX, tipY + (cell * 2 / 5), thickness, Rgb.White);
+                }
+            }
 
             Screen.Fill(Rgb.Black);
             Screen.ShowPanel(image, new Orientation(0, false));
@@ -858,7 +1147,7 @@ internal sealed class Probe
     }
 
     /// <summary>
-    /// Asks for the corner in which the white part of the image is seen.
+    /// Asks for the corner the arrows of the image point to.
     /// </summary>
     /// <returns>How an image has to be turned to be upright, or null if the image is not seen.</returns>
     /// <exception cref="OperationCanceledException">ESC was pressed.</exception>
@@ -866,9 +1155,10 @@ internal sealed class Probe
     {
         var grid = Screen.Grid;
 
-        console.Say(
-            "Look at the device: are ALL its keys green now, and the key in one corner white, or most of it?\n\n" +
-            "YES: press the WHITE key.\n" +
+        Say(
+            "Look at the device: are ALL its keys green now, with white arrows that all point the same way, to one of its corners?\n" +
+            "(Other parts of the device may be green with arrows too. Only the keys count.)\n\n" +
+            "YES: press the key in the corner the arrows point to.\n" +
             "NO:  press N on the keyboard."
         );
 
@@ -887,7 +1177,7 @@ internal sealed class Probe
                 // Only a corner says how the image is turned.
                 if ((isRight || position % grid.CountX == 0) && (isBottom || position / grid.CountX == 0))
                 {
-                    // Seen on the other side: mirrored. Seen at the bottom: turned upside down, which also changes the side.
+                    // The arrows are sent pointing to the top left. To the other side: mirrored. To the bottom: turned upside down, which also changes the side.
                     return new Orientation(isBottom ? 2 : 0, isBottom != isRight);
                 }
             }
@@ -916,6 +1206,8 @@ internal sealed class Probe
         {
             return;
         }
+
+        Begin("Keys on the screen", "The library has to know how wide the gaps between the keys are, so that a picture that goes over several keys is cut at the right places. This measures where the keys are on the whole screen.");
 
         var chosen = Choose(
             "The device can draw on its whole screen. With that, the places of the keys can be measured exactly: about 12 small questions for each of four places.",
@@ -985,7 +1277,7 @@ internal sealed class Probe
 
     private void SayHowToAlign(bool isAcross)
     {
-        console.Say(
+        Say(
             (isAcross ? "One line runs from top to bottom over a column of keys." : "One line runs from left to right over a row of keys.") +
             " On the key with the gray frame, its part is drawn in two ways, 1 and 2.\n\n" +
             "OTHER:  shows the other drawing. Go back and forth as often as you like.\n" +
@@ -1088,7 +1380,7 @@ internal sealed class Probe
         var size = Screen.Size;
         var (width, height, orientation) = panel!.Value;
 
-        console.Say(
+        Say(
             $"The screen is white on one side and black on the other. Look only at {which}:\n\n" +
             "MORE WHITE:  more than half of it is white.\n" +
             "MORE BLACK:  more than half of it is black."
@@ -1147,8 +1439,16 @@ internal sealed class Probe
             return;
         }
 
+        // A line on the whole screen can only be compared with a line on the other screen if a part of that
+        // screen can be drawn, and the other part keeps what the whole screen shows.
+        var canDrawPart = part.Command == WindowUpdateCommand.PartialWindow && part.Orientation == default;
+
+        Begin("Other screen on the whole screen", "The library has to know where the other screen is next to the keys, so that a picture that goes over the keys and that screen fits together. This finds its place on the whole screen.");
+
         var chosen = Choose(
-            "The other screen is a part of the whole screen too. Where it is can be measured the same way.",
+            canDrawPart
+                ? "The other screen is a part of the whole screen too. Where it is can be measured the same way."
+                : "The other screen is a part of the whole screen too. Where it is can be found with about 25 simple questions.",
             [
                 new Item(Label(size, "OTHER\nLCD\nTEST", Rgb.DarkGreen), "WINDOW"),
                 new Item(Label(size, "SKIP", Rgb.Gray), "SKIP"),
@@ -1164,6 +1464,12 @@ internal sealed class Probe
 
         var controls = Enumerable.Range(grid.Count - 3, 3).ToList();
         var places = new List<string>();
+
+        if (!canDrawPart)
+        {
+            MeasureWindowEdges(step, part);
+            return;
+        }
 
         foreach (var isAcross in new[] { true, false })
         {
@@ -1189,7 +1495,7 @@ internal sealed class Probe
 
             var estimator = new GapEstimator(slack + (2 * margin), margin + Math.Clamp(middle - (extent / 2.0), 0, slack), 6, eyeNoise: 0.8);
 
-            console.Say(
+            Say(
                 (isAcross ? "One line runs from top to bottom over the other screen." : "One line runs from left to right over the other screen.") +
                 " On one half of that screen, its part is drawn in two ways, 1 and 2.\n\n" +
                 "OTHER:  shows the other drawing. Go back and forth as often as you like.\n" +
@@ -1230,6 +1536,111 @@ internal sealed class Probe
         }
 
         Add(step, $"{part.Width} x {part.Height} pixels, it begins at {string.Join(" and ", places)}");
+    }
+
+    /// <summary>
+    /// Finds which part of the whole screen is seen on the other screen, for a screen that
+    /// only takes an image for all of it (like the info screen of the Neo): the whole screen
+    /// is white up to a place, and the person says whether any white is seen on the other screen.
+    /// </summary>
+    private void MeasureWindowEdges(string step, Window part)
+    {
+        var (width, height, _) = panel!.Value;
+        var places = new List<string>();
+
+        Say(
+            "The whole screen is white on one side and black on the other. Look only at the OTHER screen, not at the keys:\n\n" +
+            "SOME WHITE:  a part of it is white, even if that is only a thin line at its edge.\n" +
+            "ALL BLACK:   nothing of it is white."
+        );
+
+        foreach (var isAcross in new[] { true, false })
+        {
+            var axis = isAcross ? "x" : "y";
+            var extent = isAcross ? part.Width : part.Height;
+            var all = isAcross ? width : height;
+
+            // White before a place is seen as soon as the place is after the first pixel of the other screen.
+            var begin = FindEdge(isAcross, isWhiteFirst: true, 0, all) - 1;
+
+            // The end is looked for only near where the size of the image puts it.
+            var low = Math.Clamp(begin + extent - 9, begin, all - 1);
+            var high = Math.Clamp(begin + extent + 8, low + 1, all);
+            var end = FindEdge(isAcross, isWhiteFirst: false, low, high);
+
+            var limit = (end == low + 1 && low > begin, end == high && high < all) switch
+            {
+                (true, _) => " or fewer",
+                (_, true) => " or more",
+                _ => string.Empty,
+            };
+
+            places.Add($"{axis} = {begin} to {end - 1} ({end - begin} pixels{limit})");
+        }
+
+        Add(
+            step,
+            $"{part.Width} x {part.Height} pixels; of the whole screen it shows {string.Join(" and ", places)}",
+            "found with a whole screen that is white up to a place: good to about a pixel, and only what is seen counts"
+        );
+    }
+
+    /// <summary>
+    /// Finds the place where the answer changes: the whole screen is white on one side of a
+    /// place, and the person says whether any white is seen on the other screen.
+    /// </summary>
+    /// <param name="isAcross">True to look for the place from left to right, false from top to bottom.</param>
+    /// <param name="isWhiteFirst">True if the screen is white before the place, false if it is white from the place on.</param>
+    /// <param name="low">A place of which the answer is taken as known: no white if the white comes first.</param>
+    /// <param name="high">A place of which the other answer is taken as known.</param>
+    /// <returns>The first place with the answer of <paramref name="high"/>.</returns>
+    private int FindEdge(bool isAcross, bool isWhiteFirst, int low, int high)
+    {
+        var size = Screen.Size;
+        var (width, height, orientation) = panel!.Value;
+        var controls = Enumerable.Range(Screen.Grid.Count - 2, 2).ToList();
+
+        while (high - low > 1)
+        {
+            var at = (low + high) / 2;
+            var from = isWhiteFirst ? 0 : at;
+            var length = isWhiteFirst ? at : Math.Max(width, height);
+            var image = new Canvas(width, height);
+
+            _ = isAcross ? image.FillRect(from, 0, length, height, Rgb.White) : image.FillRect(0, from, width, length, Rgb.White);
+
+            Screen.ShowPanel(image, orientation);
+            Screen.ShowKey(controls[0], Label(size, "SOME\nWHITE", Rgb.Gray));
+            Screen.ShowKey(controls[1], Label(size, "ALL\nBLACK", Rgb.DarkBlue));
+
+            Settle();
+            PageShown?.Invoke(new Dictionary<string, int>
+            {
+                ["WHITE"] = controls[0],
+                ["BLACK"] = controls[1],
+                [$"EDGE:{(isAcross ? "X" : "Y")}:{(isWhiteFirst ? "BEGIN" : "END")}:{at}"] = controls[0],
+            });
+
+            int pressed;
+
+            do
+            {
+                pressed = WaitForPosition();
+            }
+            while (!controls.Contains(pressed));
+
+            // At "low" no white is seen if the white comes first, and white is seen if it comes last.
+            if ((pressed == controls[0]) == isWhiteFirst)
+            {
+                high = at;
+            }
+            else
+            {
+                low = at;
+            }
+        }
+
+        return high;
     }
 
     /// <summary>
@@ -1313,6 +1724,8 @@ internal sealed class Probe
         var grid = Screen.Grid;
         var size = Screen.Size;
 
+        Begin("Gaps by eye", "How wide are the gaps between the keys? No device can say that, because it has no pixels there. But your eye sees whether a line goes on straight behind a gap. This works on every device, also on one without an image for the whole screen.");
+
         var chosen = Choose(
             "The gaps between the keys can be measured by eye, with lines that run from key to key: about 25 small questions for each direction.",
             [
@@ -1366,7 +1779,7 @@ internal sealed class Probe
         var estimator = new GapEstimator(size * 2);
         var drawn = new List<int>();
 
-        console.Say(
+        Say(
             "The device shows one or a few lines that run from key to key. The same lines are drawn in two ways, 1 and 2.\n\n" +
             "OTHER:  shows the other drawing. Go back and forth as often as you like.\n" +
             "TAKE:   takes the drawing you see now, if its lines go on straighter behind the gaps.\n" +
@@ -1475,6 +1888,8 @@ internal sealed class Probe
             return;
         }
 
+        Begin("Library", "Until now the probe sent everything itself. This checks that the library draws on this device the right way with what it has for it, as an application would use it.");
+
         using var board = target.OpenWithLibrary();
 
         if (board is null)
@@ -1556,7 +1971,7 @@ internal sealed class Probe
         }
 
         size = size == 0 ? Screen.Size : size;
-        console.Say(say);
+        Say(say);
 
         var page = 0;
         var doAction = action is not null;
@@ -1649,14 +2064,14 @@ internal sealed class Probe
 
                 if (start is { HidesKeys: true })
                 {
-                    console.Say("Look at the device.\n\nThen press any key on it to go on.");
+                    Say("Look at the device.\n\nThen press any key on it to go on.");
                     Settle();
                     PageShown?.Invoke(new Dictionary<string, int> { [StartKey] = 0 });
                     WaitForPosition();
                 }
 
                 avoid = lastPressed;
-                console.Say(say);
+                Say(say);
             }
 
             Draw();
@@ -1703,4 +2118,13 @@ internal sealed class Probe
     /// <param name="HidesKeys">True if the keys can not show anything while it lasts, so any key ends it.</param>
     /// <param name="Prepare">What is done before the key is shown.</param>
     private sealed record Start(string Text, string Say, bool HidesKeys = false, Action? Prepare = null);
+
+    /// <summary>
+    /// A screen that is not a key, and how it takes an image.
+    /// </summary>
+    /// <param name="Command">The command that fills it.</param>
+    /// <param name="Width">The width of its image, in pixels.</param>
+    /// <param name="Height">The height of its image, in pixels.</param>
+    /// <param name="Orientation">How an image has to be turned before it is sent.</param>
+    private sealed record Window(WindowUpdateCommand Command, int Width, int Height, Orientation Orientation);
 }

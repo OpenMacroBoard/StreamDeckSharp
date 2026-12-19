@@ -91,9 +91,22 @@ internal sealed class ProbeScreen
     }
 
     /// <summary>
+    /// Sets the light of a button that is not a key to one color, with "Fill Button with Color" of the main protocol.
+    /// </summary>
+    /// <param name="deviceIndex">The number of the button in the key reports.</param>
+    /// <param name="color">The color. Black makes it dark.</param>
+    public bool ShowButtonColor(int deviceIndex, Rgb color)
+    {
+        return target.WriteFeature([0x03, 0x06, (byte)deviceIndex, color.R, color.G, color.B]);
+    }
+
+    /// <summary>
     /// Shows an image on a screen that is not a key, with one of the two commands of the main protocol.
     /// </summary>
-    public bool ShowWindow(WindowUpdateCommand command, Canvas image)
+    /// <param name="command">The command that is used.</param>
+    /// <param name="image">The image as a person should see it. Its size is the size of the screen.</param>
+    /// <param name="orientation">How the image is turned before it is sent. The size that is told to the device stays the one of the screen.</param>
+    public bool ShowWindow(WindowUpdateCommand command, Canvas image, Orientation orientation = default)
     {
         var driver = new HidComDriverStreamDeckJpeg
         {
@@ -104,7 +117,11 @@ internal sealed class ProbeScreen
         };
 
         IStreamDeckHidComDriver window = driver;
-        var payload = window.GenerateDisplayPayload(0, image.ToBitmap(), OmbJpegEncoder.Default);
+
+        // Not with the driver: it would make a turned image as wide and high as the screen again.
+        IKeyBitmapDataAccess bitmap = orientation.Apply(image.ToBitmap());
+        var turned = orientation.QuarterTurns % 2 == 1;
+        var payload = OmbJpegEncoder.Default.Encode(bitmap.GetData().Span, turned ? image.Height : image.Width, turned ? image.Width : image.Height);
 
         foreach (var message in window.GetDisplayMessages(0, payload, new byte[driver.ReportSize]))
         {

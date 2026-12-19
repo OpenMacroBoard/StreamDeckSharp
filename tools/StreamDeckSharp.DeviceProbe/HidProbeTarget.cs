@@ -162,7 +162,8 @@ internal sealed class HidProbeTarget : IProbeTarget
             return report[offset] | (report[offset + 1] << 8);
         }
 
-        var unit = new UnitInformation(report[1], report[2], Read16(3), Read16(5), Read16(7), Read16(9));
+        var hasWindow = report.Length >= 21;
+        var unit = new UnitInformation(report[1], report[2], Read16(3), Read16(5), Read16(7), Read16(9), hasWindow ? Read16(17) : 0, hasWindow ? Read16(19) : 0);
 
         // Older devices have a report with this ID that says nothing: only zeros.
         return unit is { Rows: > 0, Columns: > 0, KeyWidth: > 0 } ? unit : null;

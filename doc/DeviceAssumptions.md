@@ -16,13 +16,15 @@ the MK.2.
 
 "Checked" means that a real device was recorded doing it (see [DeviceDetails.md](DeviceDetails.md) and the
 folder [recordings](../recordings/README.md)). Of the devices on this page only the Stream Deck + was
-available; the Stream Deck + XL, Neo and Module 6 were never connected to this library.
+recorded. A Stream Deck Neo was looked at with the probe tool on 2026-12-19 (three reports in
+`recordings/probe/probe-0fd9-009a-…`), which settled most of what is assumed about it. The Stream Deck + XL
+and Module 6 were never connected to this library.
 
 | Device | Product ID | Checked with a device |
 | --- | --- | --- |
 | Stream Deck + | `0x0084` | yes |
 | Stream Deck + XL | `0x00C6` | no |
-| Stream Deck Neo | `0x009A` | no |
+| Stream Deck Neo | `0x009A` | mostly (probe reports, no recording): keys, brightness, logo, report sizes, gaps, size, command and rotation of the info screen, the sensors and their lights. Not yet: where the info screen is, and the transfer speed. |
 | Stream Deck Module 6 | `0x00B8` | no |
 | Stream Deck Mini "Discord edition" | `0x00B3` | no |
 
@@ -38,9 +40,9 @@ These three use the same driver (`HidComDriverStreamDeckJpeg`), which the MK.2 a
 
 | | What the code does | What the documentation says | Checked |
 | --- | --- | --- | --- |
-| *differs* | **Brightness**: the report is `03 08 <percent> 23 B8 01`, zeros, and `A5 49 CD 02 FE 7F` at offset 24. The extra bytes come from an old capture of the Elgato software; their meaning is not known. | Only the percent value at offset 2; the rest of the report is zeros. | + and MK.2 accept it. + XL and Neo: no. |
+| *differs* | **Brightness**: the report is `03 08 <percent> 23 B8 01`, zeros, and `A5 49 CD 02 FE 7F` at offset 24. The extra bytes come from an old capture of the Elgato software; their meaning is not known. | Only the percent value at offset 2; the rest of the report is zeros. | +, MK.2 and Neo accept it. + XL: no. |
 | *not documented* | **Transfer speed**: images are sent with at most 1.5 MB per second. The number is the one the MK.2 needs to show images without glitches. | Nothing about how fast images may be sent. | Whether any of the three needs the limit, or a lower one, was never tested. |
-| *differs* | **Report sizes**: input reports are expected with exactly 512 bytes, output reports with 1024 and feature reports with 32. Other sizes fail an assertion in debug builds only. | These are the *maximum* sizes. | + and MK.2: yes. + XL and Neo: no. |
+| *differs* | **Report sizes**: input reports are expected with exactly 512 bytes, output reports with 1024 and feature reports with 32. Other sizes fail an assertion in debug builds only. | These are the *maximum* sizes. | +, MK.2 and Neo: yes. + XL: no. |
 | *differs* | **Positions on the board** (the gaps between keys, and the `Area` of the info screen, touch strip and sensors) are taken from the diagrams of the documentation, with the first key at 0, 0. Three things can not be said with the layout of the library; see the table below. | A diagram of each device with the pixel positions on its screen. | No. A USB capture can not show them; the gap test of the probe tool can measure the gaps (see [Open questions](#open-questions)). |
 | *not documented* | **Positions of the dials** are estimates: below the middle of each column of keys (+), and spread evenly below the touch strip (+ XL). | The diagrams end at the screen; the dials are not in them. | No. |
 
@@ -57,6 +59,10 @@ the Neo):
 Everything else is as in the diagrams: the gaps of the + (99 between columns, 40 between rows) and of the Neo
 (30), the info screen of the Neo (113, 253, 248 x 58), its sensors (0, 274 and 378, 274, each 96 x 16) and the
 touch strip of the + XL (29, 642, 1200 x 100).
+
+Measured on a Neo with the probe tool: the gaps are 30 pixels in both directions, as in the diagram. The first
+key is at 4, 10 on the screen (the diagram has 3, 9), which changes nothing in the code, because it counts from
+the first key. Where the info screen is on the screen was not measured yet.
 
 ## Stream Deck +
 
@@ -84,13 +90,15 @@ Nothing in this section was seen with a device.
 
 ## Stream Deck Neo
 
-Nothing in this section was seen with a device.
+Seen with a device (probe report of 2026-12-19): the lights of both sensors take a color with "Fill Button with
+Color" and the indexes 8 and 9, as the code does it.
 
 | | What the code does | What the documentation says |
 | --- | --- | --- |
 | *differs* | **The two touch sensors have a light of one color.** It is set with "Fill Button with Color" (feature report `03 06 <index> <red> <green> <blue>`) and the index 8 or 9. In the library each sensor is a display of 1 x 1 pixel. python-elgato-streamdeck sets the color of the sensors the same way. | A "Sensor Image" of 96 x 16 pixels, and the diagram shows an area of that size below each sensor. There is no command to send such an image. It does not say that "Fill Button with Color" works for a sensor. |
 
-That the sensors are the buttons 8 (left) and 9 (right) is in the diagram of the documentation.
+That the sensors are the buttons 8 (left) and 9 (right) is in the diagram of the documentation, and the device
+reported them so.
 
 ## Stream Deck Mini family
 
@@ -128,7 +136,7 @@ attach its report to an issue; the tool needs no special rights and takes about 
 means the `report.md` it writes. When a question is settled, remove it here, correct the section of the device
 above, and put the fact into a test.
 
-### Any device on this page that was never connected (+ XL, Neo, Module 6, Mini 2022, Mini Discord)
+### Any device on this page that was never connected (+ XL, Module 6, Mini 2022, Mini Discord)
 
 | Question | How to find out | What the result means |
 | --- | --- | --- |
@@ -150,11 +158,14 @@ above, and put the fact into a test.
 
 ### Stream Deck Neo
 
+Settled with the probe reports of 2026-12-19: the library draws the keys right, brightness and logo work, the
+report sizes are the assumed ones, the gaps are 30 pixels, the info screen takes an image of 248 x 58 with
+command `0x0B` and wants it turned 180 degrees like the images of the keys, the two sensors are the buttons 8
+and 9, and their lights take a color with "Fill Button with Color".
+
 | Question | How to find out | What the result means |
 | --- | --- | --- |
-| Does the info screen take an image of 248 x 58 with command `0x0B`? | Probe: row "Other screens". | "fills the screen": as assumed. |
-| Are the two sensors the buttons 8 and 9? | Probe: row "Key reports" says "2 more buttons than keys"; then touch the left and the right sensor during "Other input". | The library reports them as buttons 8 (left) and 9 (right) if that is so. |
-| Do the sensors have a light that "Fill Button with Color" sets? | Not with the probe. Set the last two displays of the board (`SetDisplayBitmap`) to a color. | Nothing lights up: the sensors have no light that this command sets, and they should not be displays in the library. |
+| Where is the info screen on the 480 x 320 screen, and how much of its image is seen? | Probe: row "Other screen on the whole screen". On the device that was looked at, the frame at the right edge of the 248 x 58 image was not seen: the opening of the case may not be exactly over the pixels, and that may differ from device to device. | x = 116 to 363 and y = 262 to 319 would be the diagram (113, 253 counted from a first key at 3, 9). Other numbers: correct `WindowArea` in `Hardware.cs`, counted from the first key at 4, 10. Fewer pixels than 248 x 58: an application should keep away from the edges of the info screen. |
 
 ### Mini family
 
