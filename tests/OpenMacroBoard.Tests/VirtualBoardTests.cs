@@ -151,6 +151,9 @@ public class VirtualBoardTests
         second.Dispose();
         await WaitForAsync(() => !app.Board.IsKeyDown(1));
 
+        // The board says that the key is up a moment before it raises the event for it.
+        await WaitForAsync(() => events.Count == 3);
+
         events.Should().BeEquivalentTo(
             [
                 new { Key = 1, IsDown = true },
