@@ -17,13 +17,17 @@ the MK.2.
 "Checked" means that a real device was recorded doing it (see [DeviceDetails.md](DeviceDetails.md) and the
 folder [recordings](../recordings/README.md)). Of the devices on this page only the Stream Deck + was
 recorded. A Stream Deck Neo was looked at with the probe tool on 2026-12-19 (three reports in
-`recordings/probe/probe-0fd9-009a-…`), which settled most of what is assumed about it. The Stream Deck + XL
-and Module 6 were never connected to this library.
+`recordings/probe/probe-0fd9-009a-…`), which settled most of what is assumed about it. For the
+Stream Deck + XL there is the report of a user that it works with `11.0.0-beta.3`
+([#75](https://github.com/OpenMacroBoard/StreamDeckSharp/issues/75)): it is found, the 36 keys, the dials and
+the touch strip work. That says the device works as a whole; it does not settle the single rows of this page,
+for which there is no probe report and no recording. The Module 6, the Mini 2022 and the Mini "Discord
+edition" were never connected to this library.
 
 | Device | Product ID | Checked with a device |
 | --- | --- | --- |
 | Stream Deck + | `0x0084` | yes |
-| Stream Deck + XL | `0x00C6` | no |
+| Stream Deck + XL | `0x00C6` | works for a user (#75): keys, dials, touch strip. No probe report and no recording, so no single row of this page was checked. |
 | Stream Deck Neo | `0x009A` | mostly (probe reports, no recording): keys, brightness, logo, report sizes, gaps, size, command and rotation of the info screen, the sensors and their lights. Not yet: where the info screen is, and the transfer speed. |
 | Stream Deck Module 6 | `0x00B8` | no |
 | Stream Deck Mini "Discord edition" | `0x00B3` | no |
@@ -43,7 +47,7 @@ These three use the same driver (`HidComDriverStreamDeckJpeg`), which the MK.2 a
 | *differs* | **Brightness**: the report is `03 08 <percent> 23 B8 01`, zeros, and `A5 49 CD 02 FE 7F` at offset 24. The extra bytes come from an old capture of the Elgato software; their meaning is not known. | Only the percent value at offset 2; the rest of the report is zeros. | +, MK.2 and Neo accept it. + XL: no. |
 | *not documented* | **Transfer speed**: images are sent with at most 1.5 MB per second. The number is the one the MK.2 needs to show images without glitches. | Nothing about how fast images may be sent. | Whether any of the three needs the limit, or a lower one, was never tested. |
 | *differs* | **Report sizes**: input reports are expected with exactly 512 bytes, output reports with 1024 and feature reports with 32. Other sizes fail an assertion in debug builds only. | These are the *maximum* sizes. | +, MK.2 and Neo: yes. + XL: no. |
-| *differs* | **Positions on the board** (the gaps between keys, and the `Area` of the info screen, touch strip and sensors) are taken from the diagrams of the documentation, with the first key at 0, 0. Three things can not be said with the layout of the library; see the table below. | A diagram of each device with the pixel positions on its screen. | No. A USB capture can not show them; the gap test of the probe tool can measure the gaps (see [Open questions](#open-questions)). |
+| *differs* | **Positions on the board** (the gaps between keys, and the `Area` of the info screen, touch strip and sensors) are taken from the diagrams of the documentation, with the first key at 0, 0. Three things can not be said with the layout of the library; see the table below. | A diagram of each device with the pixel positions on its screen. | The gaps of the + and the Neo and the place of the touch strip of the +: measured with the probe tool, as in the diagrams. The rest: no. A USB capture can not show them; the gap test of the probe tool can measure the gaps (see [Open questions](#open-questions)). |
 | *not documented* | **Positions of the dials** are estimates: below the middle of each column of keys (+), and spread evenly below the touch strip (+ XL). | The diagrams end at the screen; the dials are not in them. | No. |
 
 Where the positions in the code are not the ones of the diagrams (x, y, width x height in pixels of the screen,
@@ -79,7 +83,10 @@ Everything in this section was seen with a device.
 
 ## Stream Deck + XL
 
-Nothing in this section was seen with a device.
+A user reported that the dials and the touch strip of a + XL work with `11.0.0-beta.3`
+([#75](https://github.com/OpenMacroBoard/StreamDeckSharp/issues/75)). The report does not go into the rows
+below, so none of them was checked one by one; a wrong number of steps or touch positions that are turned
+would not have to show in normal use.
 
 | | What the code does | What the documentation says |
 | --- | --- | --- |
@@ -136,7 +143,7 @@ attach its report to an issue; the tool needs no special rights and takes about 
 means the `report.md` it writes. When a question is settled, remove it here, correct the section of the device
 above, and put the fact into a test.
 
-### Any device on this page that was never connected (+ XL, Module 6, Mini 2022, Mini Discord)
+### Any device on this page without a probe report (+ XL, Module 6, Mini 2022, Mini Discord)
 
 | Question | How to find out | What the result means |
 | --- | --- | --- |
@@ -144,9 +151,13 @@ above, and put the fact into a test.
 | Are the report sizes the assumed ones? | Report: "Longest input / output / feature report". | Other sizes than in the section of the device: correct `Expected...ReportLength` of its driver. |
 | Do brightness and logo work? | Probe: rows "Brightness" and "Logo". | "NO change to see" for brightness on a + XL or Neo: the extra bytes of the brightness report are the first suspect. |
 | Which feature reports are there, and what is in them? | Report: "Feature reports as read". | Shows where the firmware version and the serial number are (compare with `FirmwareVersionFeatureId`, `SerialNumberFeatureId` and the `...ReportSkip` values of the driver). |
-| Are the gaps between the keys right? | Probe: the optional gap test, rows "Gap between columns" and "Gap between rows". | "DIFFERENT" with the numbers of the library: correct the `GridKeyLayout` in `Hardware.cs`. The Stream Deck + was not measured either. |
+| Are the gaps between the keys right? | Probe: the optional gap test, rows "Gap between columns" and "Gap between rows". | "DIFFERENT" with the numbers of the library: correct the `GridKeyLayout` in `Hardware.cs`. |
 
 ### Stream Deck + XL
+
+A user reported that the device is found and that keys, dials and touch strip work (#75), so the first
+question of the table above ("Does the library draw the keys right?") is answered for it. The questions
+below are still open, because the report does not say anything about them.
 
 | Question | How to find out | What the result means |
 | --- | --- | --- |
@@ -179,5 +190,4 @@ and 9, and their lights take a color with "Fill Button with Color".
 
 | Question | How to find out | What the result means |
 | --- | --- | --- |
-| Are the gaps of Elgato's diagram (99 and 40 pixels) the real ones? | Probe: the gap test. | Numbers near 99 and 40: the diagram is right. |
 | Where are the dials below the touch strip? | Not with the probe. They are no screen; measure with a ruler against the keys. | `CreateDialRow` in `Hardware.cs`. |

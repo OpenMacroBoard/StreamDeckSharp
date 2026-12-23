@@ -51,20 +51,38 @@ For the Stream Deck + in addition:
 - Taps at the top and bottom edge of the touch strip were reported with y = 31 and y = 90, taps at the left and
   right end with x = 18 and x = 795. The exact range of the positions is not known.
 
+### Checked without a recording
+
+- **Stream Deck Neo** (`0x009A`, firmware 1.00.013): looked at with the DeviceProbe tool on 2026-12-19 on
+  Windows (three reports in `recordings/probe/probe-0fd9-009a-…`). The library draws the keys right (4 x 2,
+  images of 96 x 96 turned by 180 degrees, key numbers, colors), key presses, brightness and logo work, and
+  the report sizes are the expected ones. The info screen takes an image of 248 x 58 with "Update Window
+  Image" (`0x0B`), turned like the key images. The two touch sensors are the buttons 8 and 9, and their lights
+  take a color with "Fill Button with Color". The gaps between the keys are 30 pixels. The probe sent the
+  commands for the info screen and the lights itself; that the library sends the same bytes is checked by
+  `StreamDeckHidSpecTests`, not with the device.
+- **Stream Deck + XL** (`0x00C6`): a user reported that it works with `11.0.0-beta.3`
+  ([#75](https://github.com/OpenMacroBoard/StreamDeckSharp/issues/75)): the device is found, the 36 keys, the
+  dials and the touch strip work. There is no probe report and no recording of it.
+
 ### Still assumed
 
 Where the code differs from Elgato's documentation, or does something the documentation does not mention, is
 listed for each device in [DeviceAssumptions.md](DeviceAssumptions.md).
 
-- **Stream Deck Neo, Stream Deck + XL, Stream Deck Module 6**: everything. No device was recorded. For the
-  + XL that includes the rotation of images (counterclockwise) and the 30 steps for a full turn of a dial
-  (taken from the Stream Deck +); for the Neo the "Update Window Image" command (`0x0B`) and the lights of the
-  touch sensors.
+- **Stream Deck Module 6**: everything. No device was connected to this library.
+- **Stream Deck + XL**: the details that the report of the user does not go into, for example the 30 steps
+  for a full turn of a dial (taken from the Stream Deck +), the order of the dials, whether touch positions
+  are in the visible orientation, and the positions on the board.
+- **Stream Deck Neo**: where the info screen is on the whole screen, and how much of its image the case
+  shows (on the device that was looked at, the right edge was hidden).
 - **Product IDs** `0x00A5` (MK.2 with scissor keys), `0x00B9` (Module 15), `0x00B3` (Mini "Discord edition"):
   from the documentation, assumed to behave like the device they are registered as.
 - **Positions and gaps** of the Stream Deck +, + XL and Neo (`Area` of touch strip, info screen and sensors, and
-  the gaps between the keys) are from the diagrams of Elgato's documentation and were not measured; the positions
-  of the dials are estimates. A capture can not show them; the gap test of the DeviceProbe tool can measure the gaps.
+  the gaps between the keys) are from the diagrams of Elgato's documentation. Measured with the DeviceProbe tool
+  and found as in the diagrams: the gaps of the + and of the Neo, and the place of the touch strip of the +.
+  Not measured: everything of the + XL, and the info screen and sensors of the Neo. The positions of the dials
+  are estimates. A capture can not show positions; the gap test of the DeviceProbe tool can measure the gaps.
 - **Transfer speed**: the limit of 1.5 MB/s for the Stream Deck +, + XL and Neo is taken from the MK.2. Whether
   they need it was not tested.
 - **Brightness report of the newer devices**: the bytes after the percent value (`23 B8 01 ...`, and
