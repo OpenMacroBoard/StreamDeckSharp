@@ -23,7 +23,7 @@ you can use it just by clicking with your mouse. Touch works too, with several f
 
 The page can be open in several tabs or browsers at the same time. A key is down as long as any of them holds it.
 
-![](readme_assets/minesweeper.webp)
+![A recording of the virtual board in a browser: the Minesweeper example, a board with 8 x 4 keys, dials and a touch strip, an info screen with touch buttons, and two browser windows that show the same board](readme_assets/virtualboard-demo.webp)
 
 ## CLI Parameters
 There a few things you can configure with the VirtualBoard application with some CLI parameters (they are all optional)
